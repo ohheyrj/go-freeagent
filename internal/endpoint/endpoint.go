@@ -12,6 +12,8 @@ const (
 	BankTransactionExplanations = "/bank_transaction_explanations"
 	BankTransactions            = "/bank_transactions"
 	Bills                       = "/bills"
+	CapitalAssets               = "/capital_assets"
+	CapitalAssetTypes           = "/capital_asset_types"
 	Categories                  = "/categories"
 	Company                     = "/company"
 	Contacts                    = "/contacts"

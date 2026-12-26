@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **27 of 48 (56.3%)** — 14 complete, 13 partial |
-| In-scope endpoints supported | **86 of 211 (40.8%)** |
+| API areas with dedicated support | **29 of 48 (60.4%)** — 16 complete, 13 partial |
+| In-scope endpoints supported | **93 of 211 (44.1%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -31,8 +31,8 @@ for individual limitations.
 | [Bank Transaction Explanations](https://dev.freeagent.com/docs/bank_transaction_explanations) | Complete (5/5) | None |
 | [Bank Transactions](https://dev.freeagent.com/docs/bank_transactions) | Partial (3/4) | Upload a bank statement |
 | [Bills](https://dev.freeagent.com/docs/bills) | Complete (5/5) | None |
-| [Capital Asset Types](https://dev.freeagent.com/docs/capital_asset_types) | — (0/5) | all |
-| [Capital Assets](https://dev.freeagent.com/docs/capital_assets) | — (0/2) | all |
+| [Capital Asset Types](https://dev.freeagent.com/docs/capital_asset_types) | Complete (5/5) | None |
+| [Capital Assets](https://dev.freeagent.com/docs/capital_assets) | Complete (2/2) | None |
 | [Cashflow](https://dev.freeagent.com/docs/cashflow) | — (0/1) | all |
 | [Categories](https://dev.freeagent.com/docs/categories) | Partial (3/5) | Create, update |
 | [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | — (0/1) | all |
@@ -126,6 +126,13 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `POST /bills` | `bills.Create` | Creates a bill with 1–40 items and an optional attachment. |
 | `PUT /bills/:id` | `bills.Update` | Updates selected fields and adds, edits or deletes individual line items. |
 | `DELETE /bills/:id` | `bills.Delete` | Deletes a bill by internal numeric ID. |
+| `GET /capital_assets` | `capitalassets.List` | Paginates assets by view with optional history. |
+| `GET /capital_assets/:id` | `capitalassets.Get` | Fetches an asset by ID with optional history. |
+| `GET /capital_asset_types` | `capitalassets.ListTypes` | Paginates system and custom asset types. |
+| `GET /capital_asset_types/:id` | `capitalassets.GetType` | Fetches an asset type by ID. |
+| `POST /capital_asset_types` | `capitalassets.CreateType` | Creates a custom asset type by name. |
+| `PUT /capital_asset_types/:id` | `capitalassets.UpdateType` | Renames an asset type and returns the updated type. |
+| `DELETE /capital_asset_types/:id` | `capitalassets.DeleteType` | Deletes an asset type by ID. |
 | `GET /categories` | `categories.List` | Returns categories grouped by type; supports `sub_accounts=true`. |
 | `GET /categories/:nominal_code` | `categories.Get` | Fetches a category by nominal code, including any subaccount suffix. |
 | `DELETE /categories/:nominal_code` | `categories.Delete` | Deletes an empty, user-created category by nominal code. |
