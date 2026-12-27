@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **29 of 48 (60.4%)** — 16 complete, 13 partial |
-| In-scope endpoints supported | **93 of 211 (44.1%)** |
+| API areas with dedicated support | **30 of 46 (65.2%)** — 17 complete, 13 partial |
+| In-scope endpoints supported | **94 of 208 (45.2%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -33,10 +33,10 @@ for individual limitations.
 | [Bills](https://dev.freeagent.com/docs/bills) | Complete (5/5) | None |
 | [Capital Asset Types](https://dev.freeagent.com/docs/capital_asset_types) | Complete (5/5) | None |
 | [Capital Assets](https://dev.freeagent.com/docs/capital_assets) | Complete (2/2) | None |
-| [Cashflow](https://dev.freeagent.com/docs/cashflow) | — (0/1) | all |
+| [Cashflow](https://dev.freeagent.com/docs/cashflow) | Complete (1/1) | None |
 | [Categories](https://dev.freeagent.com/docs/categories) | Partial (3/5) | Create, update |
-| [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | — (0/1) | all |
-| [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | — (0/2) | all |
+| [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | Out of scope | N/A |
+| [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | Out of scope | N/A |
 | [Company](https://dev.freeagent.com/docs/company) | Complete (3/3) | None |
 | [Contacts](https://dev.freeagent.com/docs/contacts) | Partial (3/5) | Create, update |
 | [Corporation Tax Returns](https://dev.freeagent.com/docs/corporation_tax_returns) | Partial (2/6) | Mark return as filed, unfiled, paid or unpaid |
@@ -76,9 +76,9 @@ for individual limitations.
 
 ### How endpoints are counted
 
-- Coverage excludes the Accountancy Practice API (5 endpoints) and bank account
-  creation, updates and deletion (3 endpoints). This leaves 48 of 49 areas and
-  211 of 219 documented endpoints in scope.
+- Coverage excludes the Accountancy Practice API (5 endpoints), CIS Bands (1),
+  CIS Settings (2) and bank account creation, updates and deletion (3).
+  This leaves 46 of 49 areas and 208 of 219 documented endpoints in scope.
 - Count each HTTP method and path once per area. Query filters, payload variants
   and multiple SDK helpers for the same endpoint do not add endpoints.
 - Count only dedicated SDK support. Generic `Client.APIRequest`, `Client.DoRequest`
@@ -133,6 +133,7 @@ Paths are relative to `/v2`. Resource operations take a `context.Context` follow
 | `POST /capital_asset_types` | `capitalassets.CreateType` | Creates a custom asset type by name. |
 | `PUT /capital_asset_types/:id` | `capitalassets.UpdateType` | Renames an asset type and returns the updated type. |
 | `DELETE /capital_asset_types/:id` | `capitalassets.DeleteType` | Deletes an asset type by ID. |
+| `GET /cashflow` | `cashflow.Get` | Returns historical totals and monthly breakdowns. Pass both `from_date` and `to_date` in `YYYY-MM-DD` format. |
 | `GET /categories` | `categories.List` | Returns categories grouped by type; supports `sub_accounts=true`. |
 | `GET /categories/:nominal_code` | `categories.Get` | Fetches a category by nominal code, including any subaccount suffix. |
 | `DELETE /categories/:nominal_code` | `categories.Delete` | Deletes an empty, user-created category by nominal code. |

@@ -14,6 +14,7 @@ const (
 	Bills                       = "/bills"
 	CapitalAssets               = "/capital_assets"
 	CapitalAssetTypes           = "/capital_asset_types"
+	Cashflow                    = "/cashflow"
 	Categories                  = "/categories"
 	Company                     = "/company"
 	Contacts                    = "/contacts"
