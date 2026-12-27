@@ -1,3 +1,4 @@
-// Package categories lists grouped accounting categories and retrieves or deletes
-// individual categories by nominal code.
+// Package categories lists, retrieves, creates, updates and deletes accounting
+// categories. Pass nominal codes as strings to preserve leading zeros.
+// [List] groups current assets, liabilities and equities under ListResult.General.
 package categories
