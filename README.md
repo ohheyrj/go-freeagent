@@ -120,7 +120,7 @@ Canceling a request stops its wait for a shared token refresh. Rotation and
 on the HTTP client timeout (30 seconds if unset). A store should honour its
 context. Do not retry a canceled write without checking whether it succeeded.
 
-When creating a bill, capital asset type, expense, draft invoice, journal set,
+When creating a bill, capital asset type, category, expense, draft invoice, journal set,
 timeslip or bank transaction explanation,
 the SDK uses the response URL first, then the `Location` header. If only the
 header is available, the result contains just the URL. The SDK does not fetch
@@ -148,7 +148,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [bills](bills/) | List, retrieve, create, update and delete supplier bills, including line items |
 | [capitalassets](capitalassets/) | List and retrieve assets with optional history; list, retrieve, create, rename and delete asset types |
 | [cashflow](cashflow/) | Retrieve historical cashflow for a date range, including monthly incoming and outgoing totals |
-| [categories](categories/) | List grouped categories, retrieve by nominal code and delete empty user-created categories |
+| [categories](categories/) | List grouped categories, create categories and retrieve, update or delete by nominal code |
 | [company](company/) | Company details, business categories and tax timeline |
 | [contacts](contacts/) | List, retrieve and delete contacts |
 | [expenses](expenses/) | List, retrieve, create and delete expenses; retrieve mileage settings |
@@ -165,12 +165,19 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 
 Delete functions send the request without prompting. Confirm the target in your
 application first. Pass an internal numeric ID, not a resource URL or invoice
-reference. For `categories.Get` and `categories.Delete`, pass the nominal code as a string so leading
-zeros are preserved.
+reference. For `categories.Delete`, pass the nominal code instead.
 
 Use `bank.DeleteTransactionExplanationAttachment` for one file and
 `bank.DeleteAllTransactionExplanationAttachments` for every file on that
 explanation. Neither deletes the explanation itself.
+
+### Categories
+
+Keep nominal codes as strings to preserve leading zeros. `categories.Create`
+requires a description, a three-digit code and a group such as `categories.Income`.
+For `categories.Update`, pass the current code to identify the category and set
+`UpdateOptions.NominalCode` only to change it within the same group. Nil fields
+are left unchanged. FreeAgent only allows updates to categories without items.
 
 ### Journal sets
 

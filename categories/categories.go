@@ -7,6 +7,7 @@ import (
 	"regexp"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/create"
 	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 )
 
@@ -55,6 +56,10 @@ func Get(ctx context.Context, c *freeagent.Client, nominalCode string) (Category
 		return Category{}, fmt.Errorf("get category: %w", err)
 	}
 
+	return categoryFromResponse(result)
+}
+
+func categoryFromResponse(result map[string]*Category) (Category, error) {
 	for _, key := range []string{
 		"income_categories",
 		"admin_expenses_categories",
@@ -67,4 +72,41 @@ func Get(ctx context.Context, c *freeagent.Client, nominalCode string) (Category
 	}
 
 	return Category{}, fmt.Errorf("missing category in response")
+}
+
+func responseKey(group Group) string {
+	switch group {
+	case Income, CostOfSales, AdminExpenses:
+		return string(group) + "_categories"
+	default:
+		return "general_categories"
+	}
+}
+
+// Create adds a category using a three-digit nominal code in the selected group.
+// If FreeAgent returns only a Location header, the result contains just the URL.
+func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Category, error) {
+	if err := validateCreate(opts); err != nil {
+		return Category{}, err
+	}
+	payload := struct {
+		Category CreateOptions `json:"category"`
+	}{Category: opts}
+	return create.Post[Category](ctx, c, endpoint.Categories, responseKey(opts.CategoryGroup), payload)
+}
+
+// Update changes the supplied fields of a category that contains no items.
+// Pass the current nominal code as nominalCode and any replacement in opts.NominalCode.
+func Update(ctx context.Context, c *freeagent.Client, nominalCode string, opts UpdateOptions) (Category, error) {
+	if err := validateUpdate(nominalCode, opts); err != nil {
+		return Category{}, err
+	}
+
+	path := endpoint.Categories + "/" + nominalCode
+	payload := map[string]UpdateOptions{"category": opts}
+	var result map[string]*Category
+	if err := c.APIRequest(ctx, http.MethodPut, path, payload, &result); err != nil {
+		return Category{}, fmt.Errorf("update category: %w", err)
+	}
+	return categoryFromResponse(result)
 }

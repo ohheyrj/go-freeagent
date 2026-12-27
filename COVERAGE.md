@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **30 of 46 (65.2%)** — 17 complete, 13 partial |
-| In-scope endpoints supported | **94 of 208 (45.2%)** |
+| API areas with dedicated support | **30 of 46 (65.2%)** — 18 complete, 12 partial |
+| In-scope endpoints supported | **96 of 208 (46.2%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 17 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 13 areas, with 39 endpoints outstanding
+- [Completed](#completed): 18 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 12 areas, with 37 endpoints outstanding
 - [Out of scope](#out-of-scope): 11 endpoints
 - [Not done](#not-done): 16 areas, with 75 endpoints outstanding
 
@@ -171,6 +171,21 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Categories</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/categories)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /categories` | `categories.List` | Returns categories grouped by type; supports `sub_accounts=true`. |
+| `GET /categories/:nominal_code` | `categories.Get` | Fetches a category by nominal code, including any subaccount suffix. |
+| `POST /categories` | `categories.Create` | Creates a category with a group, description and three-digit nominal code. |
+| `PUT /categories/:nominal_code` | `categories.Update` | Updates selected fields of an empty category, including its nominal code within the same group. |
+| `DELETE /categories/:nominal_code` | `categories.Delete` | Deletes an empty, user-created category by nominal code. |
+
+</details>
+
+<details>
 <summary><strong>Company</strong> (3/3)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/company)
@@ -268,28 +283,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `POST /bank_transactions/statement` | Upload a bank statement |
-
-</details>
-
-<details>
-<summary><strong>Categories</strong> (3/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/categories)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /categories` | `categories.List` | Returns categories grouped by type; supports `sub_accounts=true`. |
-| `GET /categories/:nominal_code` | `categories.Get` | Fetches a category by nominal code, including any subaccount suffix. |
-| `DELETE /categories/:nominal_code` | `categories.Delete` | Deletes an empty, user-created category by nominal code. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /categories` | Create a category |
-| `PUT /categories/:nominal_code` | Update a category |
 
 </details>
 
