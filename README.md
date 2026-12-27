@@ -147,6 +147,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [bankfeeds](bankfeeds/) | List bank feeds or retrieve one by feed ID, including connection status and authentication expiry when available |
 | [bills](bills/) | List, retrieve, create, update and delete supplier bills, including line items |
 | [capitalassets](capitalassets/) | List and retrieve assets with optional history; list, retrieve, create, rename and delete asset types |
+| [cashflow](cashflow/) | Retrieve historical cashflow for a date range, including monthly incoming and outgoing totals |
 | [categories](categories/) | List grouped categories, retrieve by nominal code and delete empty user-created categories |
 | [company](company/) | Company details, business categories and tax timeline |
 | [contacts](contacts/) | List, retrieve and delete contacts |
