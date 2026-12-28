@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **30 of 46 (65.2%)** — 20 complete, 10 partial |
-| In-scope endpoints supported | **102 of 208 (49.0%)** |
+| API areas with dedicated support | **30 of 46 (65.2%)** — 21 complete, 9 partial |
+| In-scope endpoints supported | **106 of 208 (51.0%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 20 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 10 areas, with 31 endpoints outstanding
+- [Completed](#completed): 21 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 9 areas, with 27 endpoints outstanding
 - [Out of scope](#out-of-scope): 11 endpoints
 - [Not done](#not-done): 16 areas, with 75 endpoints outstanding
 
@@ -230,6 +230,22 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Income Tax Returns</strong> (6/6)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/income_tax_returns)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /users/:user_id/self_assessment_returns` | `tax.ListSelfAssessmentReturns` | Lists the specified user's Self Assessment returns, including payments. |
+| `GET /users/:user_id/self_assessment_returns/:period_ends_on` | `tax.GetSelfAssessmentReturn` | Fetches one return for the specified user by period-end date. |
+| `PUT /users/:user_id/self_assessment_returns/:period_ends_on/mark_as_filed` | `tax.SetSelfAssessmentFilingStatus` | Pass `tax.MarkAsFiled` to mark the return as filed. |
+| `PUT /users/:user_id/self_assessment_returns/:period_ends_on/mark_as_unfiled` | `tax.SetSelfAssessmentFilingStatus` | Pass `tax.MarkAsUnfiled` to mark the return as unfiled. |
+| `PUT /users/:user_id/self_assessment_returns/:period_ends_on/payments/:payment_date/mark_as_paid` | `tax.SetSelfAssessmentPaymentStatus` | Pass `tax.MarkAsPaid` to mark the payment identified by its due date as paid. |
+| `PUT /users/:user_id/self_assessment_returns/:period_ends_on/payments/:payment_date/mark_as_unpaid` | `tax.SetSelfAssessmentPaymentStatus` | Pass `tax.MarkAsUnpaid` to mark the payment identified by its due date as unpaid. |
+
+</details>
+
+<details>
 <summary><strong>Journal Sets</strong> (6/6)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/journal_sets)
@@ -337,29 +353,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `PUT /expenses/:id` | Update an expense |
-
-</details>
-
-<details>
-<summary><strong>Income Tax Returns</strong> (2/6)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/income_tax_returns)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /users/:user_id/self_assessment_returns` | `tax.ListSelfAssessmentReturns` | Lists the specified user's Self Assessment returns, including payments. |
-| `GET /users/:user_id/self_assessment_returns/:period_ends_on` | `tax.GetSelfAssessmentReturn` | Fetches one return for the specified user by period-end date. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `PUT /users/:user_id/self_assessment_returns/:period_ends_on/mark_as_filed` | Mark an Income Tax Return as Filed |
-| `PUT /users/:user_id/self_assessment_returns/:period_ends_on/mark_as_unfiled` | Mark an Income Tax Return as Unfiled |
-| `PUT /users/:user_id/self_assessment_returns/:period_ends_on/payments/:payment_date/mark_as_paid` | Mark an Income Tax Return Payment as Paid |
-| `PUT /users/:user_id/self_assessment_returns/:period_ends_on/payments/:payment_date/mark_as_unpaid` | Mark an Income Tax Return Payment as Unpaid |
 
 </details>
 
