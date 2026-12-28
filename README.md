@@ -120,7 +120,7 @@ Canceling a request stops its wait for a shared token refresh. Rotation and
 on the HTTP client timeout (30 seconds if unset). A store should honour its
 context. Do not retry a canceled write without checking whether it succeeded.
 
-When creating a bill, capital asset type, category, expense, draft invoice, journal set,
+When creating a bill, capital asset type, category, contact, expense, draft invoice, journal set,
 timeslip or bank transaction explanation,
 the SDK uses the response URL first, then the `Location` header. If only the
 header is available, the result contains just the URL. The SDK does not fetch
@@ -150,7 +150,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [cashflow](cashflow/) | Retrieve historical cashflow for a date range, including monthly incoming and outgoing totals |
 | [categories](categories/) | List grouped categories, create categories and retrieve, update or delete by nominal code |
 | [company](company/) | Company details, business categories and tax timeline |
-| [contacts](contacts/) | List, retrieve and delete contacts |
+| [contacts](contacts/) | List contacts by view, retrieve, create, update and delete contacts |
 | [expenses](expenses/) | List, retrieve, create and delete expenses; retrieve mileage settings |
 | [invoices](invoices/) | List and retrieve invoices and recurring templates, download PDFs, create drafts, delete invoices and retrieve the timeline and default additional text |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
@@ -178,6 +178,22 @@ requires a description, a three-digit code and a group such as `categories.Incom
 For `categories.Update`, pass the current code to identify the category and set
 `UpdateOptions.NominalCode` only to change it within the same group. Nil fields
 are left unchanged. FreeAgent only allows updates to categories without items.
+
+### Contacts
+
+`contacts.Create` requires an organisation name or both first and last names.
+When creating a CIS subcontractor, also supply a deduction rate such as
+`contacts.CISStandard`.
+
+`contacts.Update` sends only the fields you specify. For example, to disable
+contact-level invoice numbering without changing the contact's other settings:
+
+```go
+enabled := false
+err := contacts.Update(ctx, client, contactID, contacts.UpdateOptions{
+    UsesContactInvoiceSequence: &enabled,
+})
+```
 
 ### Journal sets
 
