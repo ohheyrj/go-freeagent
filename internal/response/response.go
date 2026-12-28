@@ -14,7 +14,17 @@ type requester interface {
 
 // Get fetches a required resource or collection from a JSON envelope.
 func Get[T any](ctx context.Context, c requester, endpoint, key string, headers ...map[string]string) (T, error) {
-	_, body, err := c.DoRequest(ctx, http.MethodGet, endpoint, nil, headers...)
+	return request[T](ctx, c, http.MethodGet, endpoint, key, nil, headers...)
+}
+
+// Put sends a PUT request and decodes a required field from the JSON response.
+// Pass nil for a bodyless request. Use Client.APIRequest for no-content responses.
+func Put[T any](ctx context.Context, c requester, endpoint, key string, payload any, headers ...map[string]string) (T, error) {
+	return request[T](ctx, c, http.MethodPut, endpoint, key, payload, headers...)
+}
+
+func request[T any](ctx context.Context, c requester, method, endpoint, key string, payload any, headers ...map[string]string) (T, error) {
+	_, body, err := c.DoRequest(ctx, method, endpoint, payload, headers...)
 	if err != nil {
 		var zero T
 		return zero, err
