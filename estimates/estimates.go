@@ -81,23 +81,7 @@ func Get(ctx context.Context, c *freeagent.Client, estimateID string) (Estimate,
 // GetPDF returns the raw PDF bytes for an estimate identified by its
 // internal numeric ID, not its reference or resource URL.
 func GetPDF(ctx context.Context, c *freeagent.Client, estimateID string) ([]byte, error) {
-	if err := validate.ID("estimate", estimateID); err != nil {
-		return nil, err
-	}
-
-	var result struct {
-		PDF struct {
-			Content []byte `json:"content"`
-		} `json:"pdf"`
-	}
-	path := endpoint.Estimates + "/" + estimateID + "/pdf"
-	if err := c.APIRequest(ctx, http.MethodGet, path, nil, &result); err != nil {
-		return nil, fmt.Errorf("get estimate PDF: %w", err)
-	}
-	if len(result.PDF.Content) == 0 {
-		return nil, fmt.Errorf("no PDF content available for estimate %s", estimateID)
-	}
-	return result.PDF.Content, nil
+	return response.GetPDF(ctx, c, "estimate", endpoint.Estimates, estimateID)
 }
 
 // Create posts an estimate and returns the saved estimate. If FreeAgent returns

@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 type requester interface {
@@ -15,6 +17,24 @@ type requester interface {
 // Get fetches a required resource or collection from a JSON envelope.
 func Get[T any](ctx context.Context, c requester, endpoint, key string, headers ...map[string]string) (T, error) {
 	return request[T](ctx, c, http.MethodGet, endpoint, key, nil, headers...)
+}
+
+// GetPDF validates a resource ID and decodes the base64 content from its PDF endpoint.
+func GetPDF(ctx context.Context, c requester, resource, endpoint, id string) ([]byte, error) {
+	if err := validate.ID(resource, id); err != nil {
+		return nil, err
+	}
+	type pdf struct {
+		Content []byte `json:"content"`
+	}
+	result, err := Get[pdf](ctx, c, endpoint+"/"+id+"/pdf", "pdf")
+	if err != nil {
+		return nil, fmt.Errorf("get %s PDF: %w", resource, err)
+	}
+	if len(result.Content) == 0 {
+		return nil, fmt.Errorf("no PDF content available for %s %s", resource, id)
+	}
+	return result.Content, nil
 }
 
 // Put sends a PUT request and decodes a required field from the JSON response.

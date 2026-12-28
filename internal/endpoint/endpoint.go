@@ -21,6 +21,7 @@ const (
 	Company                     = "/company"
 	Contacts                    = "/contacts"
 	CorporationTaxReturns       = "/corporation_tax_returns"
+	CreditNotes                 = "/credit_notes"
 	EstimateItems               = "/estimate_items"
 	Estimates                   = "/estimates"
 	Expenses                    = "/expenses"

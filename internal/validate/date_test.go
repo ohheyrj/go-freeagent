@@ -5,6 +5,18 @@ import (
 	"testing"
 )
 
+func TestIsLastMonthsView(t *testing.T) {
+	for view, want := range map[string]bool{
+		"last_1_months": true, "last_12_months": true,
+		"last_0_months": false, "last_01_months": false,
+		"last_-1_months": false, "last_3_months_extra": false,
+	} {
+		if got := IsLastMonthsView(view); got != want {
+			t.Errorf("IsLastMonthsView(%q) = %t, want %t", view, got, want)
+		}
+	}
+}
+
 func TestDate(t *testing.T) {
 	if err := Date("payment date", "2024-02-29"); err != nil {
 		t.Fatal(err)

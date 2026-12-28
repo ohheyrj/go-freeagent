@@ -2,8 +2,16 @@ package validate
 
 import (
 	"fmt"
+	"regexp"
 	"time"
 )
+
+var lastMonthsView = regexp.MustCompile(`^last_[1-9][0-9]*_months$`)
+
+// IsLastMonthsView reports whether view is last_N_months with a positive N.
+func IsLastMonthsView(view string) bool {
+	return lastMonthsView.MatchString(view)
+}
 
 // Date validates a calendar date in YYYY-MM-DD format.
 func Date(field, date string) error {

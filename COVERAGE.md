@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **34 of 48 (70.8%)** — 28 complete, 6 partial |
-| In-scope endpoints supported | **149 of 211 (70.6%)** |
+| API areas with dedicated support | **35 of 48 (72.9%)** — 29 complete, 6 partial |
+| In-scope endpoints supported | **158 of 211 (74.9%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,10 +15,10 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 28 areas with every in-scope endpoint supported
+- [Completed](#completed): 29 areas with every in-scope endpoint supported
 - [Partially completed](#partially-completed): 6 areas, with 11 endpoints outstanding
 - [Out of scope](#out-of-scope): 8 endpoints
-- [Not done](#not-done): 14 areas, with 51 endpoints outstanding
+- [Not done](#not-done): 13 areas, with 42 endpoints outstanding
 
 Expand an area to see its endpoints. Paths are relative to `/v2`. SDK resource
 operations take a `context.Context` followed by a `*freeagent.Client`. Completed
@@ -249,6 +249,25 @@ individual limitations.
 | `PUT /corporation_tax_returns/:period_ends_on/mark_as_unfiled` | `tax.SetCorpTaxFilingStatus` | Pass `tax.MarkAsUnfiled` to mark the return as unfiled. |
 | `PUT /corporation_tax_returns/:period_ends_on/mark_as_paid` | `tax.SetCorpTaxPaymentStatus` | Pass `tax.MarkAsPaid` to mark the return as paid. |
 | `PUT /corporation_tax_returns/:period_ends_on/mark_as_unpaid` | `tax.SetCorpTaxPaymentStatus` | Pass `tax.MarkAsUnpaid` to mark the return as unpaid. |
+
+</details>
+
+<details>
+<summary><strong>Credit Notes</strong> (9/9)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/credit_notes)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /credit_notes` | `creditnotes.List` | Paginates with view, updated_since and sort filters. |
+| `GET /credit_notes/:id` | `creditnotes.Get` | Fetches a credit note and its lines by numeric ID. |
+| `GET /credit_notes/:id/pdf` | `creditnotes.GetPDF` | Returns decoded PDF bytes. |
+| `POST /credit_notes` | `creditnotes.Create` | Creates a credit note with optional line items. |
+| `PUT /credit_notes/:id` | `creditnotes.Update` | Changes selected fields and adds, edits or removes lines. |
+| `DELETE /credit_notes/:id` | `creditnotes.Delete` | Deletes by internal ID. |
+| `POST /credit_notes/:id/send_email` | `creditnotes.SendEmail` | Sends a credit note with optional attachments. |
+| `PUT /credit_notes/:id/transitions/mark_as_sent` | `creditnotes.SetStatus` | Marks as sent without emailing. |
+| `PUT /credit_notes/:id/transitions/mark_as_draft` | `creditnotes.SetStatus` | Returns the credit note to draft. |
 
 </details>
 
@@ -599,25 +618,6 @@ individual limitations.
 | `POST /credit_note_reconciliations` | Create a credit note reconciliation |
 | `PUT /credit_note_reconciliations/:id` | Update a credit note reconciliation |
 | `DELETE /credit_note_reconciliations/:id` | Delete a credit note reconciliation |
-
-</details>
-
-<details>
-<summary><strong>Credit Notes</strong> (0/9)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/credit_notes)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /credit_notes` | List all credit notes |
-| `GET /credit_notes/:id` | Get a single credit note |
-| `GET /credit_notes/:id/pdf` | Get a single credit note as PDF |
-| `POST /credit_notes` | Create a credit note |
-| `PUT /credit_notes/:id` | Update a credit note |
-| `DELETE /credit_notes/:id` | Delete a credit note |
-| `POST /credit_notes/:id/send_email` | Email a credit note |
-| `PUT /credit_notes/:id/transitions/mark_as_sent` | Mark credit note as sent |
-| `PUT /credit_notes/:id/transitions/mark_as_draft` | Mark credit note as draft |
 
 </details>
 

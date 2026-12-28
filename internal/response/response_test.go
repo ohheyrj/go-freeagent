@@ -13,6 +13,22 @@ import (
 	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
 
+func TestGetPDF(t *testing.T) {
+	if _, err := response.GetPDF(t.Context(), testutil.NoRequests(t), "item", "/items", "1/pdf"); err == nil {
+		t.Fatal("accepted invalid ID")
+	}
+	for _, body := range []string{`{}`, `{"pdf":null}`, `{"pdf":{}}`, `{"pdf":{"content":""}}`, `{"pdf":{"content":"!"}}`} {
+		c := testutil.MockSingleGET(t, "/items/1/pdf", body)
+		if got, err := response.GetPDF(t.Context(), c, "item", "/items", "1"); err == nil || got != nil {
+			t.Errorf("%s: got %q, %v", body, got, err)
+		}
+	}
+	c := testutil.MockSingleGET(t, "/items/1/pdf", `{"pdf":{"content":"JVBERg=="}}`)
+	if got, err := response.GetPDF(t.Context(), c, "item", "/items", "1"); err != nil || string(got) != "%PDF" {
+		t.Fatalf("got %q, %v", got, err)
+	}
+}
+
 func TestPut(t *testing.T) {
 	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(r *http.Request) (*http.Response, error) {
 		if r.Method != http.MethodPut || r.URL.String() != freeagent.DefaultBaseURL+"/items/1" || r.Body == nil || r.Header.Get("If-Match") != "v1" {
