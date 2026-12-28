@@ -20,23 +20,15 @@ func TestGetDefaultAdditionalText(t *testing.T) {
 	testutil.CheckGETErrors(t, GetDefaultAdditionalText, textPath, "default_additional_text")
 }
 
-func TestUpdateDefaultAdditionalText(t *testing.T) {
-	for _, want := range []string{"Respond to this quote within 7 days", ""} {
-		body := `{"default_additional_text":"` + want + `"}`
+func TestSetDefaultAdditionalText(t *testing.T) {
+	for _, text := range []string{"Respond to this quote within 7 days", ""} {
+		body := `{"default_additional_text":"` + text + `"}`
 		c := mock(t, http.MethodPut, textPath, body, http.StatusOK, "", body)
-		if got, err := UpdateDefaultAdditionalText(t.Context(), c, want); err != nil || got != want {
-			t.Errorf("got %q, %v; want %q", got, err, want)
+		if err := SetDefaultAdditionalText(t.Context(), c, text); err != nil {
+			t.Error(err)
 		}
 	}
-	for _, body := range []string{"{", "{}"} {
-		c := mock(t, http.MethodPut, textPath, `{"default_additional_text":"x"}`, http.StatusOK, "", body)
-		_, err := UpdateDefaultAdditionalText(t.Context(), c, "x")
-		checkError(t, err, "update default additional text")
-	}
-	checkForbidden(t, http.MethodPut, func(c *freeagent.Client) error {
-		_, err := UpdateDefaultAdditionalText(t.Context(), c, "x")
-		return err
-	})
+	checkForbidden(t, http.MethodPut, func(c *freeagent.Client) error { return SetDefaultAdditionalText(t.Context(), c, "x") })
 }
 
 func TestDeleteDefaultAdditionalText(t *testing.T) {

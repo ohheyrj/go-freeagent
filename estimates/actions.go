@@ -47,6 +47,9 @@ func ConvertToInvoice(ctx context.Context, c *freeagent.Client, estimateID strin
 		// The request succeeded, so the invoice may already exist.
 		return Estimate{}, fmt.Errorf("decode converted estimate: %w; check FreeAgent before retrying", err)
 	}
+	if result.Status != "Invoiced" || result.InvoiceURL == "" {
+		return Estimate{}, fmt.Errorf("incomplete converted estimate response; check FreeAgent before retrying")
+	}
 	return result, nil
 }
 

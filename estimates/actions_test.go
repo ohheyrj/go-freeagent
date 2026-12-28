@@ -40,7 +40,11 @@ func TestConvertToInvoice(t *testing.T) {
 	if err != nil || got.Status != "Invoiced" || got.InvoiceURL != invoice {
 		t.Errorf("got %+v, %v", got, err)
 	}
-	for _, body := range []string{"", "{", "{}", `{"estimate":null}`} {
+	for _, body := range []string{
+		"", "{", "{}", `{"estimate":null}`, `{"estimate":{}}`,
+		`{"estimate":{"status":"Invoiced"}}`,
+		`{"estimate":{"status":"Approved","invoice":"` + invoice + `"}}`,
+	} {
 		_, err := ConvertToInvoice(t.Context(), mock(t, http.MethodPut, path, "", http.StatusOK, "", body), "42")
 		checkError(t, err, "check FreeAgent before retrying")
 	}
@@ -61,8 +65,8 @@ func TestSendEmail(t *testing.T) {
 		opts          EmailOptions
 	}{
 		{"template", `{"use_template":true}`, EmailOptions{UseTemplate: true}},
-		{"attachment only", `{"attachments":[{"file_name":"testFile.csv","content_type":"text/csv","data":"YWJj"}]}`,
-			EmailOptions{Attachments: []EmailAttachment{csv}}},
+		{"template with attachment", `{"use_template":true,"attachments":[{"file_name":"testFile.csv","content_type":"text/csv","data":"YWJj"}]}`,
+			EmailOptions{UseTemplate: true, Attachments: []EmailAttachment{csv}}},
 		{"custom", `{"to":"a@example.com","from":"Jo <jo@example.com>","subject":"Quote","body":"Hello","email_to_sender":false}`,
 			EmailOptions{To: "a@example.com", From: "Jo <jo@example.com>", Subject: "Quote", Body: "Hello", EmailToSender: new(false)}},
 	} {
@@ -76,14 +80,29 @@ func TestSendEmail(t *testing.T) {
 }
 
 func TestSendEmailErrors(t *testing.T) {
-	checkError(t, SendEmail(t.Context(), testutil.NoRequests(t), "42", EmailOptions{}), "use_template")
+	complete := EmailOptions{To: "a@example.com", From: "jo@example.com", Subject: "Quote", Body: "Hello"}
+	for name, change := range map[string]func(*EmailOptions){
+		"to":      func(o *EmailOptions) { o.To = "" },
+		"from":    func(o *EmailOptions) { o.From = " " },
+		"subject": func(o *EmailOptions) { o.Subject = "" },
+		"body":    func(o *EmailOptions) { o.Body = "" },
+		"attachment only": func(o *EmailOptions) {
+			*o = EmailOptions{Attachments: []EmailAttachment{{ContentType: "text/csv", FileName: "x", Data: []byte("x")}}}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			opts := complete
+			change(&opts)
+			checkError(t, SendEmail(t.Context(), testutil.NoRequests(t), "42", opts), "requires to, from, subject and body")
+		})
+	}
 	for want, attachment := range map[string]EmailAttachment{
 		"content_type": {Data: []byte("x"), FileName: "x"},
 		"data":         {ContentType: "text/csv", FileName: "x"},
 		"5 MB":         {ContentType: "text/csv", FileName: "x", Data: make([]byte, maxEmailAttachmentSize+1)},
 		"file_name":    {ContentType: "text/csv", Data: make([]byte, maxEmailAttachmentSize)},
 	} {
-		opts := EmailOptions{Attachments: []EmailAttachment{attachment}}
+		opts := EmailOptions{UseTemplate: true, Attachments: []EmailAttachment{attachment}}
 		checkError(t, SendEmail(t.Context(), testutil.NoRequests(t), "42", opts), want)
 	}
 	opts := EmailOptions{UseTemplate: true}

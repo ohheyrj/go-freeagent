@@ -135,9 +135,9 @@ func validateItemFields(opts UpdateItemOptions) error {
 }
 
 func validateEmail(opts EmailOptions) error {
-	if opts.To == "" && opts.From == "" && opts.Subject == "" && opts.Body == "" &&
-		opts.EmailToSender == nil && len(opts.Attachments) == 0 && !opts.UseTemplate {
-		return fmt.Errorf("estimate email fields or use_template are required")
+	if !opts.UseTemplate && (strings.TrimSpace(opts.To) == "" || strings.TrimSpace(opts.From) == "" ||
+		strings.TrimSpace(opts.Subject) == "" || strings.TrimSpace(opts.Body) == "") {
+		return fmt.Errorf("estimate email requires to, from, subject and body unless using a template")
 	}
 	for i, a := range opts.Attachments {
 		if strings.TrimSpace(a.ContentType) == "" {

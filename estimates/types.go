@@ -175,8 +175,8 @@ const (
 	MarkAsRejected Status = "mark_as_rejected"
 )
 
-// EmailOptions describes an estimate email. Set UseTemplate to use an existing
-// FreeAgent email template instead of supplying every field.
+// EmailOptions describes an estimate email. Supply To, From, Subject and Body,
+// or set UseTemplate to use an existing FreeAgent email template.
 type EmailOptions struct {
 	To string `json:"to,omitempty"`
 	// From must belong to a registered FreeAgent user. Use either
