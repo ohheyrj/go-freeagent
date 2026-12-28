@@ -151,6 +151,82 @@ type CreateOptions struct {
 	AlwaysShowBICAndIBAN *bool `json:"always_show_bic_and_iban,omitempty"`
 }
 
+// UpdateOptions changes only supplied invoice fields. Use SetStatus for transitions.
+// A non-nil pointer sends the value even when it is zero, false or empty.
+type UpdateOptions struct {
+	Contact           *string `json:"contact,omitempty"`
+	Project           *string `json:"project,omitempty"`
+	PropertyURL       *string `json:"property,omitempty"`
+	DatedOn           *string `json:"dated_on,omitempty"`
+	DueOn             *string `json:"due_on,omitempty"`
+	Currency          *string `json:"currency,omitempty"`
+	ClientContactName *string `json:"client_contact_name,omitempty"`
+	POReference       *string `json:"po_reference,omitempty"`
+	Reference         *string `json:"reference,omitempty"`
+	Comments          *string `json:"comments,omitempty"`
+
+	InvoiceItems     []InvoiceItemUpdate `json:"invoice_items,omitempty"`
+	IncludeTimeslips *string             `json:"include_timeslips,omitempty"`
+	IncludeExpenses  *string             `json:"include_expenses,omitempty"`
+	IncludeEstimates *string             `json:"include_estimates,omitempty"`
+
+	PaymentTermsInDays *int                   `json:"payment_terms_in_days,omitempty"`
+	PaymentTerms       *string                `json:"payment_terms,omitempty"`
+	BankAccountURL     *string                `json:"bank_account,omitempty"`
+	PaymentMethods     *InvoicePaymentMethods `json:"payment_methods,omitempty"`
+	DiscountPercent    *json.Number           `json:"discount_percent,omitempty"`
+	ExchangeRate       *json.Number           `json:"exchange_rate,omitempty"`
+	CISRate            *string                `json:"cis_rate,omitempty"`
+	ECStatus           *string                `json:"ec_status,omitempty"`
+	PlaceOfSupply      *string                `json:"place_of_supply,omitempty"`
+
+	SendNewInvoiceEmails *bool `json:"send_new_invoice_emails,omitempty"`
+	SendReminderEmails   *bool `json:"send_reminder_emails,omitempty"`
+	SendThankYouEmails   *bool `json:"send_thank_you_emails,omitempty"`
+	OmitHeader           *bool `json:"omit_header,omitempty"`
+	ShowProjectName      *bool `json:"show_project_name,omitempty"`
+	AlwaysShowBICAndIBAN *bool `json:"always_show_bic_and_iban,omitempty"`
+}
+
+// InvoiceItemUpdate adds a line when ID is zero, edits an existing line by ID,
+// or removes it when ID is supplied and Destroy is 1.
+type InvoiceItemUpdate struct {
+	ID                   int          `json:"id,omitempty"`
+	Destroy              int          `json:"_destroy,omitempty"`
+	Position             *json.Number `json:"position,omitempty"`
+	Description          *string      `json:"description,omitempty"`
+	ItemType             *string      `json:"item_type,omitempty"`
+	Quantity             *string      `json:"quantity,omitempty"`
+	Price                *string      `json:"price,omitempty"`
+	SalesTaxRate         *json.Number `json:"sales_tax_rate,omitempty"`
+	SecondSalesTaxRate   *json.Number `json:"second_sales_tax_rate,omitempty"`
+	SalesTaxStatus       *string      `json:"sales_tax_status,omitempty"`
+	SecondSalesTaxStatus *string      `json:"second_sales_tax_status,omitempty"`
+	StockItemURL         *string      `json:"stock_item,omitempty"`
+	CategoryURL          *string      `json:"category,omitempty"`
+	ProjectURL           *string      `json:"project,omitempty"`
+}
+
+// EmailOptions configures invoice delivery. Set UseTemplate to use FreeAgent's
+// template. A nil EmailToSender uses FreeAgent's default (true).
+type EmailOptions struct {
+	UseTemplate           bool              `json:"use_template,omitempty"`
+	To                    string            `json:"to,omitempty"`
+	From                  string            `json:"from,omitempty"`
+	Subject               string            `json:"subject,omitempty"`
+	Body                  string            `json:"body,omitempty"`
+	EmailToSender         *bool             `json:"email_to_sender,omitempty"`
+	AttachExpenseReceipts bool              `json:"attach_expense_receipts,omitempty"`
+	Attachments           []EmailAttachment `json:"attachments,omitempty"`
+}
+
+// EmailAttachment holds up to 5 MB of raw data. JSON encoding applies base64.
+type EmailAttachment struct {
+	FileName    string `json:"file_name"`
+	ContentType string `json:"content_type"`
+	Data        []byte `json:"data"`
+}
+
 // InvoicePaymentMethods specifies the online payment methods available
 // for an invoice. A nil field leaves the setting unspecified.
 type InvoicePaymentMethods struct {
@@ -191,3 +267,14 @@ type TimelineItem struct {
 	DatedOn     string `json:"dated_on"`
 	Amount      string `json:"amount"`
 }
+
+// InvoiceStatus identifies a transition for SetStatus, not a returned Invoice.Status.
+type InvoiceStatus string
+
+// Supported invoice transitions. MarkAsSent can also reopen a cancelled invoice.
+const (
+	MarkAsSent      InvoiceStatus = "mark_as_sent"
+	MarkAsScheduled InvoiceStatus = "mark_as_scheduled"
+	MarkAsDraft     InvoiceStatus = "mark_as_draft"
+	MarkAsCancelled InvoiceStatus = "mark_as_cancelled"
+)
