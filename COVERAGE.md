@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **30 of 46 (65.2%)** — 22 complete, 8 partial |
-| In-scope endpoints supported | **110 of 208 (52.9%)** |
+| API areas with dedicated support | **30 of 46 (65.2%)** — 23 complete, 7 partial |
+| In-scope endpoints supported | **111 of 208 (53.4%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 22 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 8 areas, with 23 endpoints outstanding
+- [Completed](#completed): 23 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 7 areas, with 22 endpoints outstanding
 - [Out of scope](#out-of-scope): 11 endpoints
 - [Not done](#not-done): 16 areas, with 75 endpoints outstanding
 
@@ -230,6 +230,22 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Expenses</strong> (6/6)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/expenses)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /expenses` | `expenses.List` | Paginates automatically and filters by view, date range, update timestamp, and project. |
+| `GET /expenses/:id` | `expenses.Get` | Fetches one expense by internal numeric ID, including attachment metadata when available. |
+| `GET /expenses/mileage_settings` | `expenses.GetMileageSettings` | Returns historical engine options and mileage rates. |
+| `POST /expenses` | `expenses.Create` | Creates an expense with an optional new attachment (up to 5 MB) or existing file URL. |
+| `PUT /expenses/:id` | `expenses.Update` | Updates supplied fields, including an optional receipt or replacement tracking labels. |
+| `DELETE /expenses/:id` | `expenses.Delete` | Deletes an expense. |
+
+</details>
+
+<details>
 <summary><strong>Income Tax Returns</strong> (6/6)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/income_tax_returns)
@@ -346,29 +362,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `POST /bank_transactions/statement` | Upload a bank statement |
-
-</details>
-
-<details>
-<summary><strong>Expenses</strong> (5/6)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/expenses)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /expenses` | `expenses.List` | Paginates automatically and filters by view, date range, update timestamp, and project. |
-| `GET /expenses/:id` | `expenses.Get` | Fetches one expense by internal numeric ID, including attachment metadata when available. |
-| `GET /expenses/mileage_settings` | `expenses.GetMileageSettings` | Returns historical engine options and mileage rates. |
-| `POST /expenses` | `expenses.Create` | Creates an expense with an optional new attachment (up to 5 MB) or existing file URL. |
-| `DELETE /expenses/:id` | `expenses.Delete` | Deletes an expense. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `PUT /expenses/:id` | Update an expense |
 
 </details>
 

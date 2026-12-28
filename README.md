@@ -151,7 +151,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [categories](categories/) | List grouped categories, create categories and retrieve, update or delete by nominal code |
 | [company](company/) | Company details, business categories and tax timeline |
 | [contacts](contacts/) | List contacts by view, retrieve, create, update and delete contacts |
-| [expenses](expenses/) | List, retrieve, create and delete expenses; retrieve mileage settings |
+| [expenses](expenses/) | List, retrieve, create, update and delete expenses; retrieve mileage settings |
 | [invoices](invoices/) | List and retrieve invoices and recurring templates, download PDFs, create drafts, delete invoices and retrieve the timeline and default additional text |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
@@ -194,6 +194,22 @@ err := contacts.Update(ctx, client, contactID, contacts.UpdateOptions{
     UsesContactInvoiceSequence: &enabled,
 })
 ```
+
+### Updating expenses
+
+`expenses.Update` sends only the fields you supply. For example, to change a
+receipt reference without uploading a receipt or changing any other fields:
+
+```go
+reference := "TRAIN-42"
+err := expenses.Update(ctx, client, expenseID, expenses.UpdateOptions{
+    ReceiptReference: &reference,
+})
+```
+
+Use `Attachment` to upload a receipt or `FileURL` to link an existing file,
+not both. `TrackingGroupLabels` replaces the entire label list. Omit it to
+keep existing labels or pass `&[]string{}` to remove them all.
 
 ### Journal sets
 

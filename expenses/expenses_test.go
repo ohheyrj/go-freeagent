@@ -2,6 +2,7 @@ package expenses
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -241,6 +242,77 @@ func TestCreateMalformedResponse(t *testing.T) {
 func TestListRejectsInvalidProjectID(t *testing.T) {
 	if _, err := List(t.Context(), testutil.NoRequests(t), ListOptions{ProjectID: "0"}); err == nil {
 		t.Fatal("accepted zero project ID")
+	}
+}
+
+func TestUpdate(t *testing.T) {
+	const file = freeagent.DefaultBaseURL + "/attachments/9"
+	const label = freeagent.DefaultBaseURL + "/tracking_group_labels/7"
+	for _, tc := range []struct {
+		name string
+		opts UpdateOptions
+		want map[string]any
+	}{
+		{"description only", UpdateOptions{Description: new("Train ticket")}, map[string]any{"description": "Train ticket"}},
+		{"explicit zero values", UpdateOptions{HaveVATReceipt: new(false), ReclaimMileage: new(json.Number("0")), ReceiptReference: new("")},
+			map[string]any{"have_vat_receipt": false, "reclaim_mileage": json.Number("0"), "receipt_reference": ""}},
+		{"decimal amount", UpdateOptions{GrossValue: new(json.Number("-25.00"))}, map[string]any{"gross_value": json.Number("-25.00")}},
+		{"upload", UpdateOptions{Attachment: &ExpenseAttachment{Data: []byte{0, 255}, FileName: "receipt.png", ContentType: "image/png"}},
+			map[string]any{"attachment": map[string]any{"data": "AP8=", "file_name": "receipt.png", "content_type": "image/png"}}},
+		{"link file", UpdateOptions{FileURL: new(file)}, map[string]any{"file": file}},
+		{"replace labels", UpdateOptions{TrackingGroupLabels: &[]string{label}}, map[string]any{"tracking_group_labels": []any{label}}},
+		{"clear labels", UpdateOptions{TrackingGroupLabels: &[]string{}}, map[string]any{"tracking_group_labels": []any{}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			client := expenseTestClient(func(req *http.Request) *http.Response {
+				calls++
+				if req.Method != http.MethodPut || req.URL.String() != freeagent.DefaultBaseURL+"/expenses/42" || req.Body == nil {
+					t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
+				}
+				var got map[string]any
+				decoder := json.NewDecoder(req.Body)
+				decoder.UseNumber()
+				if err := decoder.Decode(&got); err != nil {
+					t.Fatal(err)
+				}
+				if want := map[string]any{"expense": tc.want}; !reflect.DeepEqual(got, want) {
+					t.Errorf("payload = %#v, want %#v", got, want)
+				}
+				return expenseResponse(http.StatusOK, "")
+			})
+			if err := Update(t.Context(), client, "42", tc.opts); err != nil {
+				t.Fatal(err)
+			}
+			if calls != 1 {
+				t.Errorf("made %d requests, want 1", calls)
+			}
+		})
+	}
+}
+
+func TestUpdateRejectsInvalidInput(t *testing.T) {
+	client := testutil.NoRequests(t)
+	for _, id := range []string{"", "0", "42/1"} {
+		if err := Update(t.Context(), client, id, UpdateOptions{Description: new("Train ticket")}); err == nil {
+			t.Errorf("accepted ID %q", id)
+		}
+	}
+	for _, opts := range []UpdateOptions{{}, {DatedOn: new("2025-02-29")}, {Attachment: &ExpenseAttachment{}, FileURL: new("/attachments/9")}} {
+		if err := Update(t.Context(), client, "42", opts); err == nil {
+			t.Errorf("accepted invalid update: %+v", opts)
+		}
+	}
+}
+
+func TestUpdatePreservesAPIError(t *testing.T) {
+	client := expenseTestClient(func(*http.Request) *http.Response {
+		return expenseResponse(http.StatusUnprocessableEntity, `{"errors":[{"message":"Invalid category"}]}`)
+	})
+	err := Update(t.Context(), client, "42", UpdateOptions{Category: new("/categories/999")})
+	var apiErr *freeagent.APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusUnprocessableEntity || apiErr.Method != http.MethodPut {
+		t.Fatalf("expected HTTP 422 PUT APIError, got %v", err)
 	}
 }
 

@@ -162,3 +162,67 @@ type MileageRate struct {
 	BasicRate      string `json:"basic_rate"`
 	AdditionalRate string `json:"additional_rate"`
 }
+
+// UpdateOptions specifies changes to an expense. Supply at least one field.
+// Nil pointers leave fields unchanged. Non-nil pointers send the supplied
+// value, including false or zero. Dates use YYYY-MM-DD.
+type UpdateOptions struct {
+	UserURL          *string `json:"user,omitempty"`
+	Category         *string `json:"category,omitempty"`
+	DatedOn          *string `json:"dated_on,omitempty"`
+	Description      *string `json:"description,omitempty"`
+	ReceiptReference *string `json:"receipt_reference,omitempty"`
+
+	// Currency and amounts
+	Currency         *string      `json:"currency,omitempty"`
+	GrossValue       *json.Number `json:"gross_value,omitempty"`
+	NativeGrossValue *json.Number `json:"native_gross_value,omitempty"`
+
+	// Sales tax
+	SalesTaxRate         *json.Number `json:"sales_tax_rate,omitempty"`
+	SalesTaxValue        *json.Number `json:"sales_tax_value,omitempty"`
+	NativeSalesTaxValue  *json.Number `json:"native_sales_tax_value,omitempty"`
+	ManualSalesTaxAmount *json.Number `json:"manual_sales_tax_amount,omitempty"`
+	SalesTaxStatus       *string      `json:"sales_tax_status,omitempty"`
+	SecondSalesTaxRate   *json.Number `json:"second_sales_tax_rate,omitempty"`
+	SecondSalesTaxStatus *string      `json:"second_sales_tax_status,omitempty"`
+	ECStatus             *string      `json:"ec_status,omitempty"`
+
+	// Stock
+	StockItemURL          *string      `json:"stock_item,omitempty"`
+	StockItemDescription  *string      `json:"stock_item_description,omitempty"`
+	StockAlteringQuantity *json.Number `json:"stock_altering_quantity,omitempty"`
+
+	// Projects and rebilling
+	ProjectURL         *string      `json:"project,omitempty"`
+	RebillType         *string      `json:"rebill_type,omitempty"`
+	RebillFactor       *json.Number `json:"rebill_factor,omitempty"`
+	RebillToProjectURL *string      `json:"rebill_to_project,omitempty"`
+
+	// Recurring expenses
+	Recurring        *string `json:"recurring,omitempty"`
+	NextRecursOn     *string `json:"next_recurs_on,omitempty"`
+	RecurringEndDate *string `json:"recurring_end_date,omitempty"`
+
+	// Mileage and vehicle details
+	Mileage            *json.Number `json:"mileage,omitempty"`
+	VehicleType        *string      `json:"vehicle_type,omitempty"`
+	EngineType         *string      `json:"engine_type,omitempty"`
+	EngineSize         *string      `json:"engine_size,omitempty"`
+	ReclaimMileage     *json.Number `json:"reclaim_mileage,omitempty"`
+	InitialRateMileage *json.Number `json:"initial_rate_mileage,omitempty"`
+	ReclaimMileageRate *json.Number `json:"reclaim_mileage_rate,omitempty"`
+	RebillMileageRate  *json.Number `json:"rebill_mileage_rate,omitempty"`
+	HaveVATReceipt     *bool        `json:"have_vat_receipt,omitempty"`
+
+	// Property
+	PropertyURL *string `json:"property,omitempty"`
+
+	// Upload a new receipt or link an existing file, but not both.
+	Attachment *ExpenseAttachment `json:"attachment,omitempty"`
+	FileURL    *string            `json:"file,omitempty"`
+
+	// TrackingGroupLabels replaces existing labels. Pass a pointer to an
+	// empty slice to remove all labels.
+	TrackingGroupLabels *[]string `json:"tracking_group_labels,omitempty"`
+}
