@@ -5,11 +5,13 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"reflect"
 	"regexp"
 	"strings"
 	"time"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/creditnotes"
 	"github.com/ohheyrj/go-freeagent/internal/create"
 	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
@@ -110,6 +112,83 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Invoi
 	return create.Post[Invoice](ctx, c, endpoint.Invoices, "invoice", payload)
 }
 
+// Update changes selected fields on an invoice identified by its numeric ID.
+func Update(ctx context.Context, c *freeagent.Client, invoiceID string, opts UpdateOptions) error {
+	if err := validate.ID("invoice", invoiceID); err != nil {
+		return err
+	}
+	if err := validateUpdate(opts); err != nil {
+		return err
+	}
+	payload := struct {
+		Invoice UpdateOptions `json:"invoice"`
+	}{Invoice: opts}
+	if err := c.APIRequest(ctx, http.MethodPut, endpoint.Invoices+"/"+invoiceID, payload, nil); err != nil {
+		return fmt.Errorf("update invoice: %w", err)
+	}
+	return nil
+}
+
+func validateUpdate(opts UpdateOptions) error {
+	if len(opts.InvoiceItems) == 0 {
+		opts.InvoiceItems = nil
+	}
+	if reflect.ValueOf(opts).IsZero() {
+		return fmt.Errorf("at least one invoice field must be provided")
+	}
+	if opts.Contact != nil && strings.TrimSpace(*opts.Contact) == "" {
+		return fmt.Errorf("invoice contact is required")
+	}
+	if opts.DatedOn != nil {
+		if err := validate.Date("dated_on", *opts.DatedOn); err != nil {
+			return err
+		}
+	}
+	if opts.DueOn != nil {
+		if err := validate.Date("due_on", *opts.DueOn); err != nil {
+			return err
+		}
+	}
+	if opts.PaymentTermsInDays != nil && *opts.PaymentTermsInDays < 0 {
+		return fmt.Errorf("invoice payment terms must be zero or greater")
+	}
+	for i, item := range opts.InvoiceItems {
+		if item.ID < 0 || (item.Destroy != 0 && (item.Destroy != 1 || item.ID == 0)) {
+			return fmt.Errorf("invoice item %d: invalid id or _destroy flag", i+1)
+		}
+		if item.ID == 0 || item.Description != nil {
+			if item.Description == nil || strings.TrimSpace(*item.Description) == "" {
+				return fmt.Errorf("invoice item %d: description is required", i+1)
+			}
+		}
+	}
+	return nil
+}
+
+// SendEmail sends an invoice using FreeAgent's template or a custom message.
+func SendEmail(ctx context.Context, c *freeagent.Client, invoiceID string, opts EmailOptions) error {
+	if err := validate.ID("invoice", invoiceID); err != nil {
+		return err
+	}
+	if !opts.UseTemplate && (strings.TrimSpace(opts.To) == "" || strings.TrimSpace(opts.From) == "" || strings.TrimSpace(opts.Subject) == "" || strings.TrimSpace(opts.Body) == "") {
+		return fmt.Errorf("invoice email requires to, from, subject and body unless using a template")
+	}
+	for i, a := range opts.Attachments {
+		if strings.TrimSpace(a.FileName) == "" || strings.TrimSpace(a.ContentType) == "" || len(a.Data) == 0 {
+			return fmt.Errorf("invoice email attachment %d requires file_name, content_type and data", i+1)
+		}
+		if len(a.Data) > 5_000_000 {
+			return fmt.Errorf("invoice email attachment %d exceeds the 5 MB limit", i+1)
+		}
+	}
+	payload := map[string]map[string]EmailOptions{"invoice": {"email": opts}}
+	path := endpoint.Invoices + "/" + invoiceID + "/send_email"
+	if err := c.APIRequest(ctx, http.MethodPost, path, payload, nil); err != nil {
+		return fmt.Errorf("email invoice: %w", err)
+	}
+	return nil
+}
+
 var invoiceMonthsView = regexp.MustCompile(`^last_[1-9][0-9]*_months$`)
 
 func validInvoiceView(view string) bool {
@@ -146,6 +225,89 @@ func GetDefaultAdditionalText(ctx context.Context, c *freeagent.Client) (string,
 	result, err := response.Get[string](ctx, c, path, "default_additional_text")
 	if err != nil {
 		return "", fmt.Errorf("get default additional text: %w", err)
+	}
+	return result, nil
+}
+
+// Duplicate copies an invoice by numeric ID. FreeAgent assigns today's date
+// and the next invoice reference. A Location-only response supplies just the URL.
+func Duplicate(ctx context.Context, c *freeagent.Client, invoiceID string) (Invoice, error) {
+	if err := validate.ID("invoice", invoiceID); err != nil {
+		return Invoice{}, err
+	}
+
+	path := endpoint.Invoices + "/" + invoiceID + "/duplicate"
+
+	return create.Post[Invoice](ctx, c, path, "invoice", nil)
+}
+
+// SetStatus requests a transition by numeric invoice ID. FreeAgent checks
+// whether the transition is allowed from the invoice's current state.
+func SetStatus(ctx context.Context, c *freeagent.Client, invoiceID string, status InvoiceStatus) error {
+	if err := validate.ID("invoice", invoiceID); err != nil {
+		return err
+	}
+	switch status {
+	case MarkAsSent, MarkAsScheduled, MarkAsDraft, MarkAsCancelled:
+		// Valid transition.
+	default:
+		return fmt.Errorf("invalid invoice status %q", status)
+	}
+
+	path := endpoint.Invoices + "/" + invoiceID + "/transitions/" + string(status)
+	if err := c.APIRequest(ctx, http.MethodPut, path, nil, nil); err != nil {
+		return fmt.Errorf("set invoice status (%s): %w", status, err)
+	}
+	return nil
+}
+
+// DeleteDefaultAdditionalText clears the company-wide text for new invoices.
+func DeleteDefaultAdditionalText(ctx context.Context, c *freeagent.Client) error {
+	path := endpoint.Invoices + "/default_additional_text"
+	if err := c.APIRequest(ctx, http.MethodDelete, path, nil, nil); err != nil {
+		return fmt.Errorf("delete invoice additional text: %w", err)
+	}
+	return nil
+}
+
+// SetDefaultAdditionalText sets the company-wide text for new invoices.
+func SetDefaultAdditionalText(ctx context.Context, c *freeagent.Client, defaultText string) error {
+	path := endpoint.Invoices + "/default_additional_text"
+	payload := map[string]string{
+		"default_additional_text": defaultText,
+	}
+
+	if err := c.APIRequest(ctx, http.MethodPut, path, payload, nil); err != nil {
+		return fmt.Errorf("set invoice default additional text: %w", err)
+	}
+	return nil
+}
+
+// CollectByDirectDebit requests payment of a sent invoice using its GoCardless
+// mandate. A successful request does not confirm that funds have settled.
+func CollectByDirectDebit(ctx context.Context, c *freeagent.Client, invoiceID string) error {
+	if err := validate.ID("invoice", invoiceID); err != nil {
+		return err
+	}
+
+	path := endpoint.Invoices + "/" + invoiceID + "/direct_debit"
+	if err := c.APIRequest(ctx, http.MethodPost, path, nil, nil); err != nil {
+		return fmt.Errorf("collect invoice by direct debit: %w", err)
+	}
+	return nil
+}
+
+// ConvertToCreditNote converts a negative invoice by numeric ID and returns
+// the resulting credit note.
+func ConvertToCreditNote(ctx context.Context, c *freeagent.Client, invoiceID string) (creditnotes.CreditNote, error) {
+	if err := validate.ID("invoice", invoiceID); err != nil {
+		return creditnotes.CreditNote{}, err
+	}
+	path := endpoint.Invoices + "/" + invoiceID + "/transitions/convert_to_credit_note"
+
+	result, err := response.Put[creditnotes.CreditNote](ctx, c, path, "credit_note", nil)
+	if err != nil {
+		return creditnotes.CreditNote{}, fmt.Errorf("convert invoice to credit note: %w", err)
 	}
 	return result, nil
 }
