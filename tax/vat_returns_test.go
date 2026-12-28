@@ -1,11 +1,99 @@
 package tax
 
 import (
+	"errors"
+	"io"
+	"net/http"
 	"reflect"
+	"strings"
 	"testing"
 
+	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
+
+func TestVATStatus(t *testing.T) {
+	const period, due = "2023-07-31", "2023-09-07"
+	for _, tc := range []struct {
+		path                    string
+		filing                  FilingStatus
+		payment                 PaymentStatus
+		wantFiling, wantPayment string
+	}{
+		{path: "mark_as_filed", filing: MarkAsFiled, wantFiling: "marked_as_filed", wantPayment: "unpaid"},
+		{path: "mark_as_unfiled", filing: MarkAsUnfiled, wantFiling: "unfiled", wantPayment: "unpaid"},
+		{path: "payments/2023-09-07/mark_as_paid", payment: MarkAsPaid, wantFiling: "filed", wantPayment: "marked_as_paid"},
+		{path: "payments/2023-09-07/mark_as_unpaid", payment: MarkAsUnpaid, wantFiling: "filed", wantPayment: "unpaid"},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			calls := 0
+			c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(r *http.Request) (*http.Response, error) {
+				calls++
+				want := freeagent.DefaultBaseURL + "/vat_returns/2023-07-31/" + tc.path
+				if r.Method != http.MethodPut || r.URL.String() != want || r.Body != nil {
+					t.Fatalf("got %s %s, body present: %t; want bodyless PUT %s", r.Method, r.URL, r.Body != nil, want)
+				}
+				body := `{"vat_return":{"period_ends_on":"2023-07-31","filing_status":"` + tc.wantFiling + `",
+					"payments":[{"due_on":"2023-09-07","amount_due":"5450.91","status":"` + tc.wantPayment + `"}]}}`
+				return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body))}, nil
+			})}}
+			var got VATReturn
+			var err error
+			if tc.payment != "" {
+				got, err = SetVATPaymentStatus(t.Context(), c, period, due, tc.payment)
+			} else {
+				got, err = SetVATFilingStatus(t.Context(), c, period, tc.filing)
+			}
+			want := VATReturn{PeriodEndsOn: period, FilingStatus: tc.wantFiling,
+				Payments: []VATReturnPayment{{DueOn: due, AmountDue: "5450.91", Status: tc.wantPayment}},
+			}
+			if err != nil || calls != 1 || !reflect.DeepEqual(got, want) {
+				t.Fatalf("got %+v, %v (%d requests), want %+v", got, err, calls, want)
+			}
+		})
+	}
+}
+
+func TestVATStatusValidation(t *testing.T) {
+	c := testutil.NoRequests(t)
+	const period, due = "2023-07-31", "2023-09-07"
+	for _, date := range []string{"", "2023-02-29", "31/07/2023"} {
+		if _, err := SetVATPaymentStatus(t.Context(), c, period, date, MarkAsPaid); err == nil {
+			t.Errorf("accepted payment date %q", date)
+		}
+		if _, err := SetVATFilingStatus(t.Context(), c, date, MarkAsFiled); err == nil {
+			t.Errorf("accepted period end %q", date)
+		}
+	}
+	if _, err := SetVATPaymentStatus(t.Context(), c, period, due, "mark_as_filed"); err == nil {
+		t.Error("accepted filing action as payment")
+	}
+	if _, err := SetVATFilingStatus(t.Context(), c, period, "mark_as_paid"); err == nil {
+		t.Error("accepted payment action as filing")
+	}
+}
+
+func TestVATStatusErrors(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		body   string
+	}{
+		{http.StatusOK, "{"}, {http.StatusOK, `{"self_assessment_return":{}}`},
+		{http.StatusOK, `{"vat_return":null}`}, {http.StatusForbidden, ""},
+	} {
+		c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(*http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
+		})}}
+		_, err := SetVATFilingStatus(t.Context(), c, "2023-07-31", MarkAsFiled)
+		if err == nil {
+			t.Fatalf("accepted HTTP %d response %q", tc.status, tc.body)
+		}
+		var apiErr *freeagent.APIError
+		if tc.status == http.StatusForbidden && (!errors.As(err, &apiErr) || apiErr.StatusCode != tc.status || apiErr.Method != http.MethodPut) {
+			t.Errorf("expected HTTP 403 PUT APIError, got %v", err)
+		}
+	}
+}
 
 func TestListVATReturns(t *testing.T) {
 	const fixture = `{"vat_returns":[{

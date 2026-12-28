@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **30 of 46 (65.2%)** — 21 complete, 9 partial |
-| In-scope endpoints supported | **106 of 208 (51.0%)** |
+| API areas with dedicated support | **30 of 46 (65.2%)** — 22 complete, 8 partial |
+| In-scope endpoints supported | **110 of 208 (52.9%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 21 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 9 areas, with 27 endpoints outstanding
+- [Completed](#completed): 22 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 8 areas, with 23 endpoints outstanding
 - [Out of scope](#out-of-scope): 11 endpoints
 - [Not done](#not-done): 16 areas, with 75 endpoints outstanding
 
@@ -310,6 +310,22 @@ individual limitations.
 
 </details>
 
+<details>
+<summary><strong>VAT Returns</strong> (6/6)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/vat_returns)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /vat_returns` | `tax.ListVATReturns` | Lists VAT return summaries, including filing and payment or refund details. |
+| `GET /vat_returns/:period_ends_on` | `tax.GetVATReturn` | Fetches a single VAT return by period-end date, including its breakdown when available. |
+| `PUT /vat_returns/:period_ends_on/mark_as_filed` | `tax.SetVATFilingStatus` | Pass `tax.MarkAsFiled` to mark the return as filed. |
+| `PUT /vat_returns/:period_ends_on/mark_as_unfiled` | `tax.SetVATFilingStatus` | Pass `tax.MarkAsUnfiled` to mark the return as unfiled. |
+| `PUT /vat_returns/:period_ends_on/payments/:payment_date/mark_as_paid` | `tax.SetVATPaymentStatus` | Pass `tax.MarkAsPaid` to mark the payment identified by its due date as paid. |
+| `PUT /vat_returns/:period_ends_on/payments/:payment_date/mark_as_unpaid` | `tax.SetVATPaymentStatus` | Pass `tax.MarkAsUnpaid` to mark the payment identified by its due date as unpaid. |
+
+</details>
+
 ## Partially completed
 
 <details>
@@ -500,29 +516,6 @@ individual limitations.
 | `POST /users` | Create a user |
 | `PUT /users/:id` | Update a user |
 | `PUT /users/me` | Update personal profile |
-
-</details>
-
-<details>
-<summary><strong>VAT Returns</strong> (2/6)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/vat_returns)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /vat_returns` | `tax.ListVATReturns` | Lists VAT return summaries, including filing and payment or refund details. |
-| `GET /vat_returns/:period_ends_on` | `tax.GetVATReturn` | Fetches a single VAT return by period-end date, including its breakdown when available. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `PUT /vat_returns/:period_ends_on/mark_as_filed` | Mark a VAT Return as Filed |
-| `PUT /vat_returns/:period_ends_on/mark_as_unfiled` | Mark a VAT Return as Unfiled |
-| `PUT /vat_returns/:period_ends_on/payments/:payment_date/mark_as_paid` | Mark a VAT Return Payment as Paid |
-| `PUT /vat_returns/:period_ends_on/payments/:payment_date/mark_as_unpaid` | Mark a VAT Return Payment as Unpaid |
 
 </details>
 

@@ -1,5 +1,6 @@
 // Package tax retrieves Corporation Tax, VAT and Self Assessment returns and
-// records filing and payment status for Corporation Tax and Self Assessment.
+// records their filing and payment status in FreeAgent. Status changes do not
+// submit returns to HMRC or initiate payments.
 //
 // Corporation Tax and VAT returns belong to the authenticated company.
 // Self Assessment functions require an internal numeric user ID and do not
