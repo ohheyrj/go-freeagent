@@ -157,7 +157,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
 | [projects](projects/) | List projects by status, retrieve details and delete projects |
 | [tasks](tasks/) | List tasks with an optional project filter; retrieve and delete tasks by ID |
-| [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns; mark Corporation Tax returns as filed, unfiled, paid or unpaid |
+| [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns; record filing and payment status for Corporation Tax and Self Assessment |
 | [timeslips](timeslips/) | List, retrieve, create, update and delete time entries |
 | [users](users/) | List, retrieve and delete users; identify the authenticated user |
 
@@ -231,6 +231,21 @@ or `"inactive"` to filter by status. The SDK handles pagination automatically.
 Use `invoices.GetRecurring(ctx, client, "7")` with the **template ID**, not the
 ID of a generated invoice. The result includes invoice fields such as `Reference`
 alongside `Frequency`, `RecurringStatus`, `NextRecursOn` and `RecurringEndDate`.
+
+### Self Assessment status
+
+Use `tax.SetSelfAssessmentFilingStatus(ctx, client, userID, periodEndsOn, tax.MarkAsFiled)`
+to mark a return as filed. To mark an individual payment as paid, pass its `DueOn`
+date separately from the return's period-end date:
+
+```go
+updated, err := tax.SetSelfAssessmentPaymentStatus(ctx, client, userID,
+    "2024-04-05", "2024-01-31", tax.MarkAsPaid)
+```
+
+Use `tax.MarkAsUnfiled` or `tax.MarkAsUnpaid` to reverse the corresponding status.
+Both operations return the updated record. They do not submit a return to HMRC
+or move money.
 
 ### Combine resource packages
 
