@@ -157,7 +157,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
 | [projects](projects/) | List projects by status, retrieve details and delete projects |
 | [tasks](tasks/) | List tasks with an optional project filter; retrieve and delete tasks by ID |
-| [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns; record filing and payment status for Corporation Tax and Self Assessment |
+| [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
 | [timeslips](timeslips/) | List, retrieve, create, update and delete time entries |
 | [users](users/) | List, retrieve and delete users; identify the authenticated user |
 
@@ -231,6 +231,19 @@ or `"inactive"` to filter by status. The SDK handles pagination automatically.
 Use `invoices.GetRecurring(ctx, client, "7")` with the **template ID**, not the
 ID of a generated invoice. The result includes invoice fields such as `Reference`
 alongside `Frequency`, `RecurringStatus`, `NextRecursOn` and `RecurringEndDate`.
+
+### VAT status
+
+Use `tax.SetVATFilingStatus(ctx, client, periodEndsOn, tax.MarkAsFiled)` to
+mark a VAT return as filed. To mark a payment as paid, pass its `DueOn` date
+separately from the return's period-end date:
+
+```go
+updated, err := tax.SetVATPaymentStatus(ctx, client, "2023-07-31", "2023-09-07", tax.MarkAsPaid)
+```
+
+Use `tax.MarkAsUnfiled` or `tax.MarkAsUnpaid` to reverse the corresponding status.
+These calls update FreeAgent records only. They do not file a return or move money.
 
 ### Self Assessment status
 
