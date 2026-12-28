@@ -73,3 +73,23 @@ type VATReturn struct {
 	Payments       []VATReturnPayment  `json:"payments"`
 	Breakdown      *VATReturnBreakdown `json:"breakdown,omitempty"`
 }
+
+// FilingStatus specifies a filing action, not the status returned by FreeAgent.
+type FilingStatus string
+
+const (
+	// MarkAsFiled records a return as filed.
+	MarkAsFiled FilingStatus = "mark_as_filed"
+	// MarkAsUnfiled records a return as unfiled.
+	MarkAsUnfiled FilingStatus = "mark_as_unfiled"
+)
+
+// PaymentStatus specifies a payment action, not the status returned by FreeAgent.
+type PaymentStatus string
+
+const (
+	// MarkAsPaid records a payment as paid.
+	MarkAsPaid PaymentStatus = "mark_as_paid"
+	// MarkAsUnpaid records a payment as unpaid.
+	MarkAsUnpaid PaymentStatus = "mark_as_unpaid"
+)

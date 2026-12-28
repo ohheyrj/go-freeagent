@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **30 of 46 (65.2%)** — 19 complete, 11 partial |
-| In-scope endpoints supported | **98 of 208 (47.1%)** |
+| API areas with dedicated support | **30 of 46 (65.2%)** — 20 complete, 10 partial |
+| In-scope endpoints supported | **102 of 208 (49.0%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 19 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 11 areas, with 35 endpoints outstanding
+- [Completed](#completed): 20 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 10 areas, with 31 endpoints outstanding
 - [Out of scope](#out-of-scope): 11 endpoints
 - [Not done](#not-done): 16 areas, with 75 endpoints outstanding
 
@@ -214,6 +214,22 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Corporation Tax Returns</strong> (6/6)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/corporation_tax_returns)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /corporation_tax_returns` | `tax.ListCorpTaxReturns` | Lists Corporation Tax returns with filing and payment details. |
+| `GET /corporation_tax_returns/:period_ends_on` | `tax.GetCorpTaxReturn` | Fetches one return by its `YYYY-MM-DD` period-end date. |
+| `PUT /corporation_tax_returns/:period_ends_on/mark_as_filed` | `tax.SetCorpTaxFilingStatus` | Pass `tax.MarkAsFiled` to mark the return as filed. |
+| `PUT /corporation_tax_returns/:period_ends_on/mark_as_unfiled` | `tax.SetCorpTaxFilingStatus` | Pass `tax.MarkAsUnfiled` to mark the return as unfiled. |
+| `PUT /corporation_tax_returns/:period_ends_on/mark_as_paid` | `tax.SetCorpTaxPaymentStatus` | Pass `tax.MarkAsPaid` to mark the return as paid. |
+| `PUT /corporation_tax_returns/:period_ends_on/mark_as_unpaid` | `tax.SetCorpTaxPaymentStatus` | Pass `tax.MarkAsUnpaid` to mark the return as unpaid. |
+
+</details>
+
+<details>
 <summary><strong>Journal Sets</strong> (6/6)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/journal_sets)
@@ -298,29 +314,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `POST /bank_transactions/statement` | Upload a bank statement |
-
-</details>
-
-<details>
-<summary><strong>Corporation Tax Returns</strong> (2/6)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/corporation_tax_returns)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /corporation_tax_returns` | `tax.ListCorpTaxReturns` | Lists Corporation Tax returns with filing and payment details. |
-| `GET /corporation_tax_returns/:period_ends_on` | `tax.GetCorpTaxReturn` | Fetches one return by its `YYYY-MM-DD` period-end date. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `PUT /corporation_tax_returns/:period_ends_on/mark_as_filed` | Mark a Corporation Tax Return as Filed |
-| `PUT /corporation_tax_returns/:period_ends_on/mark_as_unfiled` | Mark a Corporation Tax Return as Unfiled |
-| `PUT /corporation_tax_returns/:period_ends_on/mark_as_paid` | Mark a Corporation Tax Return as Paid |
-| `PUT /corporation_tax_returns/:period_ends_on/mark_as_unpaid` | Mark a Corporation Tax Return as Unpaid |
 
 </details>
 

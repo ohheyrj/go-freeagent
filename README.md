@@ -157,7 +157,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
 | [projects](projects/) | List projects by status, retrieve details and delete projects |
 | [tasks](tasks/) | List tasks with an optional project filter; retrieve and delete tasks by ID |
-| [tax](tax/) | Corporation Tax, VAT and Self Assessment returns |
+| [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns; mark Corporation Tax returns as filed, unfiled, paid or unpaid |
 | [timeslips](timeslips/) | List, retrieve, create, update and delete time entries |
 | [users](users/) | List, retrieve and delete users; identify the authenticated user |
 
