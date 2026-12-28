@@ -1,14 +1,49 @@
 package response_test
 
 import (
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/ohheyrj/go-freeagent"
 	"github.com/ohheyrj/go-freeagent/internal/response"
 	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
+
+func TestPut(t *testing.T) {
+	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(r *http.Request) (*http.Response, error) {
+		if r.Method != http.MethodPut || r.URL.String() != freeagent.DefaultBaseURL+"/items/1" || r.Body == nil || r.Header.Get("If-Match") != "v1" {
+			t.Fatalf("unexpected request: %s %s, If-Match %q", r.Method, r.URL, r.Header.Get("If-Match"))
+		}
+		var payload map[string]string
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil || payload["name"] != "updated" {
+			t.Fatalf("payload = %v, error = %v", payload, err)
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"item":{"id":1}}`))}, nil
+	})}}
+	type item struct {
+		ID int `json:"id"`
+	}
+	got, err := response.Put[item](t.Context(), c, "/items/1", "item", map[string]string{"name": "updated"}, map[string]string{"If-Match": "v1"})
+	if err != nil || got.ID != 1 {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+}
+
+func TestPutRequiresResponse(t *testing.T) {
+	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(r *http.Request) (*http.Response, error) {
+		if r.Method != http.MethodPut || r.Body != nil {
+			t.Fatal("expected a bodyless PUT")
+		}
+		return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
+	})}}
+	if _, err := response.Put[int](t.Context(), c, "/items/1", "item", nil); err == nil {
+		t.Error("accepted an empty response")
+	}
+}
 
 func TestGetCollection(t *testing.T) {
 	for _, body := range []string{"", `{`, `null`, `{}`, `{"items":null}`, `{"items":[1,"bad"]}`} {

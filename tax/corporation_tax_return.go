@@ -3,7 +3,7 @@ package tax
 import (
 	"context"
 	"fmt"
-	"net/http"
+
 	"time"
 
 	"github.com/ohheyrj/go-freeagent"
@@ -57,13 +57,10 @@ func setCorpTaxStatus(ctx context.Context, c *freeagent.Client, periodEndsOn, ac
 		return CorpTaxReturn{}, err
 	}
 	path := endpoint.CorporationTaxReturns + "/" + periodEndsOn + "/" + action
-	_, body, err := c.DoRequest(ctx, http.MethodPut, path, nil)
+	result, err := response.Put[CorpTaxReturn](ctx, c, path, "corporation_tax_return", nil)
 	if err != nil {
 		return CorpTaxReturn{}, fmt.Errorf("update corporation tax return (%s): %w", action, err)
 	}
-	result, err := response.Decode[CorpTaxReturn](body, "corporation_tax_return")
-	if err != nil {
-		return CorpTaxReturn{}, fmt.Errorf("decode updated corporation tax return: %w", err)
-	}
+
 	return result, nil
 }
