@@ -3,6 +3,7 @@ package expenses
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"net/url"
 
 	"github.com/ohheyrj/go-freeagent"
@@ -68,32 +69,6 @@ func Get(ctx context.Context, c *freeagent.Client, expenseID string) (Expense, e
 	return result, nil
 }
 
-const maxExpenseAttachmentSize = 5_000_000 // 5 MB before base64 encoding
-
-func validateExpenseAttachment(attachment *ExpenseAttachment, fileURL string) error {
-	if attachment == nil {
-		return nil
-	}
-	if fileURL != "" {
-		return fmt.Errorf("attachment and file cannot both be provided")
-	}
-	if len(attachment.Data) == 0 {
-		return fmt.Errorf("expense attachment data is required")
-	}
-	if len(attachment.Data) > maxExpenseAttachmentSize {
-		return fmt.Errorf("expense attachment exceeds the 5 MB limit")
-	}
-	if attachment.FileName == "" {
-		return fmt.Errorf("expense attachment filename is required")
-	}
-	switch attachment.ContentType {
-	case "image/png", "image/x-png", "image/jpeg", "image/jpg", "image/gif", "application/x-pdf":
-		return nil
-	default:
-		return fmt.Errorf("unsupported expense attachment content type %q", attachment.ContentType)
-	}
-}
-
 // Create creates an expense and returns the created resource.
 // It validates any attachment before sending the request.
 // If the response body omits the expense URL, it uses the Location
@@ -108,6 +83,24 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Expen
 		Expense CreateOptions `json:"expense"`
 	}{Expense: opts}
 	return create.Post[Expense](ctx, c, endpoint.Expenses, "expense", payload)
+}
+
+// Update changes only the supplied fields of an expense by internal numeric ID.
+// It does not fetch the expense before or after the update.
+func Update(ctx context.Context, c *freeagent.Client, expenseID string, opts UpdateOptions) error {
+	if err := validate.ID("expense", expenseID); err != nil {
+		return err
+	}
+	if err := validateUpdate(opts); err != nil {
+		return err
+	}
+	payload := struct {
+		Expense UpdateOptions `json:"expense"`
+	}{Expense: opts}
+	if err := c.APIRequest(ctx, http.MethodPut, endpoint.Expenses+"/"+expenseID, payload, nil); err != nil {
+		return fmt.Errorf("update expense: %w", err)
+	}
+	return nil
 }
 
 // Delete removes an expense by its internal numeric ID.
