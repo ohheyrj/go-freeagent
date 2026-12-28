@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **34 of 48 (70.8%)** — 27 complete, 7 partial |
-| In-scope endpoints supported | **138 of 211 (65.4%)** |
+| API areas with dedicated support | **34 of 48 (70.8%)** — 28 complete, 6 partial |
+| In-scope endpoints supported | **149 of 211 (70.6%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 27 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 7 areas, with 22 endpoints outstanding
+- [Completed](#completed): 28 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 6 areas, with 11 endpoints outstanding
 - [Out of scope](#out-of-scope): 8 endpoints
 - [Not done](#not-done): 14 areas, with 51 endpoints outstanding
 
@@ -269,14 +269,14 @@ individual limitations.
 | `POST /estimates/:id/duplicate` | `estimates.Duplicate` | Creates and returns a draft copy. |
 | `DELETE /estimate_items/:id` | `estimates.DeleteItem` | Deletes an item by item ID. |
 | `DELETE /estimates/:id` | `estimates.Delete` | Deletes an estimate. |
-| `POST /estimates/:id/send_email` | `estimates.SendEmail` | Sends an email, using supplied content or the FreeAgent template. Supports attachments. |
+| `POST /estimates/:id/send_email` | `estimates.SendEmail` | Sends an email, using a complete custom message or the FreeAgent template. Supports attachments. |
 | `PUT /estimates/:id/transitions/mark_as_sent` | `estimates.SetStatus` | Use `estimates.MarkAsSent`. Does not send an email. |
 | `PUT /estimates/:id/transitions/mark_as_draft` | `estimates.SetStatus` | Use `estimates.MarkAsDraft`. |
 | `PUT /estimates/:id/transitions/mark_as_approved` | `estimates.SetStatus` | Use `estimates.MarkAsApproved`. |
 | `PUT /estimates/:id/transitions/mark_as_rejected` | `estimates.SetStatus` | Use `estimates.MarkAsRejected`. |
 | `PUT /estimates/:id/transitions/convert_to_invoice` | `estimates.ConvertToInvoice` | Returns the estimate, including the new invoice URL. |
 | `GET /estimates/default_additional_text` | `estimates.GetDefaultAdditionalText` | Fetches the company default. |
-| `PUT /estimates/default_additional_text` | `estimates.UpdateDefaultAdditionalText` | Updates and returns the company default. |
+| `PUT /estimates/default_additional_text` | `estimates.SetDefaultAdditionalText` | Sets the company default. |
 | `DELETE /estimates/default_additional_text` | `estimates.DeleteDefaultAdditionalText` | Deletes the company default. |
 
 </details>
@@ -310,6 +310,34 @@ individual limitations.
 | `PUT /users/:user_id/self_assessment_returns/:period_ends_on/mark_as_unfiled` | `tax.SetSelfAssessmentFilingStatus` | Pass `tax.MarkAsUnfiled` to mark the return as unfiled. |
 | `PUT /users/:user_id/self_assessment_returns/:period_ends_on/payments/:payment_date/mark_as_paid` | `tax.SetSelfAssessmentPaymentStatus` | Pass `tax.MarkAsPaid` to mark the payment identified by its due date as paid. |
 | `PUT /users/:user_id/self_assessment_returns/:period_ends_on/payments/:payment_date/mark_as_unpaid` | `tax.SetSelfAssessmentPaymentStatus` | Pass `tax.MarkAsUnpaid` to mark the payment identified by its due date as unpaid. |
+
+</details>
+
+<details>
+<summary><strong>Invoices</strong> (18/18)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/invoices)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /invoices` | `invoices.List` | Paginates automatically and supports view filters. Does not expose other list parameters. |
+| `GET /invoices/:id` | `invoices.Get` | Fetches invoice details and line items by internal invoice ID, not reference. |
+| `GET /invoices/:id/pdf` | `invoices.GetPDF` | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |
+| `GET /invoices/timeline` | `invoices.GetTimeline` | Returns the company-wide invoice timeline. |
+| `GET /invoices/default_additional_text` | `invoices.GetDefaultAdditionalText` | Returns the default text for new invoices. |
+| `POST /invoices` | `invoices.Create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. |
+| `DELETE /invoices/:id` | `invoices.Delete` | Deletes an invoice by ID, not reference. |
+| `POST /invoices/:id/duplicate` | `invoices.Duplicate` | Duplicate an invoice. |
+| `PUT /invoices/:id` | `invoices.Update` | Update an invoice. |
+| `POST /invoices/:id/send_email` | `invoices.SendEmail` | Email an invoice. |
+| `PUT /invoices/:id/transitions/mark_as_sent` | `invoices.SetStatus` | Mark invoice as sent. |
+| `PUT /invoices/:id/transitions/mark_as_scheduled` | `invoices.SetStatus` | Mark invoice as scheduled. |
+| `PUT /invoices/:id/transitions/mark_as_draft` | `invoices.SetStatus` | Mark invoice as draft. |
+| `PUT /invoices/:id/transitions/mark_as_cancelled` | `invoices.SetStatus` | Mark invoice as cancelled. |
+| `POST /invoices/:id/direct_debit` | `invoices.CollectByDirectDebit` | Take Payment using GoCardless Direct Debit Mandate. |
+| `PUT /invoices/:id/transitions/convert_to_credit_note` | `invoices.ConvertToCreditNote` | Convert to credit note. |
+| `PUT /invoices/default_additional_text` | `invoices.SetDefaultAdditionalText` | Update default additional text. |
+| `DELETE /invoices/default_additional_text` | `invoices.DeleteDefaultAdditionalText` | Delete default additional text. |
 
 </details>
 
@@ -429,41 +457,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `POST /bank_transactions/statement` | Upload a bank statement |
-
-</details>
-
-<details>
-<summary><strong>Invoices</strong> (7/18)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/invoices)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /invoices` | `invoices.List` | Paginates automatically and supports view filters. Does not expose other list parameters. |
-| `GET /invoices/:id` | `invoices.Get` | Fetches invoice details and line items by internal invoice ID, not reference. |
-| `GET /invoices/:id/pdf` | `invoices.GetPDF` | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |
-| `GET /invoices/timeline` | `invoices.GetTimeline` | Returns the company-wide invoice timeline. |
-| `GET /invoices/default_additional_text` | `invoices.GetDefaultAdditionalText` | Returns the default text for new invoices. |
-| `POST /invoices` | `invoices.Create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. |
-| `DELETE /invoices/:id` | `invoices.Delete` | Deletes an invoice by ID, not reference. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /invoices/:id/duplicate` | Duplicate an invoice |
-| `PUT /invoices/:id` | Update an invoice |
-| `POST /invoices/:id/send_email` | Email an invoice |
-| `PUT /invoices/:id/transitions/mark_as_sent` | Mark invoice as sent |
-| `PUT /invoices/:id/transitions/mark_as_scheduled` | Mark invoice as scheduled |
-| `PUT /invoices/:id/transitions/mark_as_draft` | Mark invoice as draft |
-| `PUT /invoices/:id/transitions/mark_as_cancelled` | Mark invoice as cancelled |
-| `POST /invoices/:id/direct_debit` | Take Payment using GoCardless Direct Debit Mandate |
-| `PUT /invoices/:id/transitions/convert_to_credit_note` | Convert to credit note |
-| `PUT /invoices/default_additional_text` | Update default additional text |
-| `DELETE /invoices/default_additional_text` | Delete default additional text |
 
 </details>
 

@@ -154,7 +154,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [contacts](contacts/) | List contacts by view, retrieve, create, update and delete contacts |
 | [estimates](estimates/) | List, retrieve, create, update, duplicate, email and delete estimates; manage items, status, PDFs and default additional text; convert to invoices |
 | [expenses](expenses/) | List, retrieve, create, update and delete expenses; retrieve mileage settings |
-| [invoices](invoices/) | List and retrieve invoices and recurring templates, download PDFs, create drafts, delete invoices and retrieve the timeline and default additional text |
+| [invoices](invoices/) | Manage invoices, line items, status and default text; send email, collect Direct Debits, convert to credit notes, download PDFs and retrieve timelines and recurring templates. |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
 | [projects](projects/) | List projects by status, retrieve details and delete projects |
@@ -279,6 +279,23 @@ To change a payment's recorded status, pass its `DueOn` date (YYYY-MM-DD) to
 `payroll.SetPaymentStatus(ctx, client, 2026, payment.DueOn, payroll.MarkAsPaid)`.
 Use `payroll.MarkAsUnpaid` to reverse the status. Both calls change records and
 return the updated tax year.
+
+### Invoice updates and email
+
+Pass the internal invoice ID, not the reference. `invoices.Update` leaves nil
+fields unchanged. Use a pointer to send an explicit zero, `false` or empty string.
+For line items, omit `InvoiceItemUpdate.ID` to add a line, supply it to edit a
+line, or supply it with `Destroy: 1` to remove that line.
+
+```go
+days := 0 // Due on receipt.
+err := invoices.Update(ctx, client, "42", invoices.UpdateOptions{PaymentTermsInDays: &days})
+```
+
+`invoices.SendEmail(ctx, client, "42", invoices.EmailOptions{UseTemplate: true})`
+sends the invoice using FreeAgent's template. For a custom message, supply
+`To`, `From`, `Subject` and `Body`. Pass raw attachment bytes, not base64.
+Use `invoices.SetStatus` separately to request a status transition.
 
 ### Recurring invoices
 
