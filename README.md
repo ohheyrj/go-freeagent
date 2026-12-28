@@ -120,8 +120,8 @@ Canceling a request stops its wait for a shared token refresh. Rotation and
 on the HTTP client timeout (30 seconds if unset). A store should honour its
 context. Do not retry a canceled write without checking whether it succeeded.
 
-When creating a bill, capital asset type, category, contact, expense, draft invoice, journal set,
-timeslip or bank transaction explanation,
+When creating a bill, capital asset type, category, contact, estimate,
+estimate item, expense, draft invoice, journal set, property, timeslip or bank transaction explanation,
 the SDK uses the response URL first, then the `Location` header. If only the
 header is available, the result contains just the URL. The SDK does not fetch
 the resource automatically. If the response is malformed or contains neither
@@ -149,13 +149,16 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [capitalassets](capitalassets/) | List and retrieve assets with optional history; list, retrieve, create, rename and delete asset types |
 | [cashflow](cashflow/) | Retrieve historical cashflow for a date range, including monthly incoming and outgoing totals |
 | [categories](categories/) | List grouped categories, create categories and retrieve, update or delete by nominal code |
+| [cis](cis/) | List Construction Industry Scheme bands; retrieve and update contractor and subcontractor settings |
 | [company](company/) | Company details, business categories and tax timeline |
 | [contacts](contacts/) | List contacts by view, retrieve, create, update and delete contacts |
+| [estimates](estimates/) | List, retrieve, create, update, duplicate, email and delete estimates; manage items, status, PDFs and default additional text; convert to invoices |
 | [expenses](expenses/) | List, retrieve, create, update and delete expenses; retrieve mileage settings |
 | [invoices](invoices/) | List and retrieve invoices and recurring templates, download PDFs, create drafts, delete invoices and retrieve the timeline and default additional text |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
 | [projects](projects/) | List projects by status, retrieve details and delete projects |
+| [properties](properties/) | List, retrieve, create, update and delete properties for unincorporated landlords |
 | [tasks](tasks/) | List tasks with an optional project filter; retrieve and delete tasks by ID |
 | [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
 | [timeslips](timeslips/) | List, retrieve, create, update and delete time entries |
@@ -194,6 +197,45 @@ err := contacts.Update(ctx, client, contactID, contacts.UpdateOptions{
     UsesContactInvoiceSequence: &enabled,
 })
 ```
+
+### CIS settings
+
+CIS settings require Full Access. `cis.UpdateSettings` leaves omitted settings
+unchanged. For example, to record deductions suffered before using FreeAgent:
+
+```go
+settings, err := cis.UpdateSettings(ctx, client, cis.UpdateSettingsOptions{
+    SubcontractorDetails: &cis.UpdateSubcontractorDetails{
+        PriorDeductions: &cis.PriorDeductions{StartDate: "2019-04-06", InitialBalance: "300.00"},
+    },
+})
+```
+
+To remove a registration, set `DeregisterContractor` or `DeregisterSubcontractor`.
+Registering as a contractor generates CIS returns from the reporting start date.
+
+### Estimates
+
+`estimates.Create` requires a contact URL, type, status, reference, date and currency:
+
+```go
+estimate, err := estimates.Create(ctx, client, estimates.CreateOptions{
+    Contact:      client.ResourceURL("/contacts/42"),
+    EstimateType: "Quote",
+    Status:       "Draft",
+    Reference:    "Q-001",
+    DatedOn:      "2026-01-15",
+    Currency:     "GBP",
+    EstimateItems: []estimates.CreateItemOptions{
+        {ItemType: "Days", Quantity: "2", Price: "400.00", Description: "Development"},
+    },
+})
+```
+
+Change existing lines with `estimates.CreateItem`, `estimates.UpdateItem` and
+`estimates.DeleteItem`. `estimates.SetStatus` with `estimates.MarkAsSent` only
+records the status; **`estimates.SendEmail` sends a real email**.
+`estimates.ConvertToInvoice` creates an invoice and returns its URL in `InvoiceURL`.
 
 ### Updating expenses
 
