@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **30 of 46 (65.2%)** — 24 complete, 6 partial |
-| In-scope endpoints supported | **122 of 208 (58.7%)** |
+| API areas with dedicated support | **34 of 48 (70.8%)** — 28 complete, 6 partial |
+| In-scope endpoints supported | **149 of 211 (70.6%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,10 +15,10 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 24 areas with every in-scope endpoint supported
+- [Completed](#completed): 28 areas with every in-scope endpoint supported
 - [Partially completed](#partially-completed): 6 areas, with 11 endpoints outstanding
-- [Out of scope](#out-of-scope): 11 endpoints
-- [Not done](#not-done): 16 areas, with 75 endpoints outstanding
+- [Out of scope](#out-of-scope): 8 endpoints
+- [Not done](#not-done): 14 areas, with 51 endpoints outstanding
 
 Expand an area to see its endpoints. Paths are relative to `/v2`. SDK resource
 operations take a `context.Context` followed by a `*freeagent.Client`. Completed
@@ -186,6 +186,29 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>CIS Bands</strong> (1/1)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/cis_bands)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /cis_bands` | `cis.ListBands` | Lists the CIS bands selected for the company. |
+
+</details>
+
+<details>
+<summary><strong>CIS Settings</strong> (2/2)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/cis_settings)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /cis_settings` | `cis.GetSettings` | Fetches contractor and subcontractor registrations. A nil section means not registered. |
+| `PUT /cis_settings` | `cis.UpdateSettings` | Updates supplied settings. Deregistering and clearing prior deductions need an explicit flag. |
+
+</details>
+
+<details>
 <summary><strong>Company</strong> (3/3)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/company)
@@ -226,6 +249,35 @@ individual limitations.
 | `PUT /corporation_tax_returns/:period_ends_on/mark_as_unfiled` | `tax.SetCorpTaxFilingStatus` | Pass `tax.MarkAsUnfiled` to mark the return as unfiled. |
 | `PUT /corporation_tax_returns/:period_ends_on/mark_as_paid` | `tax.SetCorpTaxPaymentStatus` | Pass `tax.MarkAsPaid` to mark the return as paid. |
 | `PUT /corporation_tax_returns/:period_ends_on/mark_as_unpaid` | `tax.SetCorpTaxPaymentStatus` | Pass `tax.MarkAsUnpaid` to mark the return as unpaid. |
+
+</details>
+
+<details>
+<summary><strong>Estimates</strong> (19/19)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/estimates)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /estimates` | `estimates.List` | Paginates estimates with view, date, contact, project and invoice filters. Nested items are optional. |
+| `GET /estimates/:id` | `estimates.Get` | Fetches one estimate and its items by internal numeric ID. |
+| `GET /estimates/:id/pdf` | `estimates.GetPDF` | Returns decoded PDF bytes. |
+| `POST /estimates` | `estimates.Create` | Creates an estimate, quote or proposal with optional items. A Location-only response returns just the URL. |
+| `PUT /estimates/:id` | `estimates.Update` | Updates supplied fields. Change status and items with their own functions. |
+| `POST /estimate_items` | `estimates.CreateItem` | Adds an item to an estimate. |
+| `PUT /estimate_items/:id` | `estimates.UpdateItem` | Updates supplied fields by item ID. |
+| `POST /estimates/:id/duplicate` | `estimates.Duplicate` | Creates and returns a draft copy. |
+| `DELETE /estimate_items/:id` | `estimates.DeleteItem` | Deletes an item by item ID. |
+| `DELETE /estimates/:id` | `estimates.Delete` | Deletes an estimate. |
+| `POST /estimates/:id/send_email` | `estimates.SendEmail` | Sends an email, using a complete custom message or the FreeAgent template. Supports attachments. |
+| `PUT /estimates/:id/transitions/mark_as_sent` | `estimates.SetStatus` | Use `estimates.MarkAsSent`. Does not send an email. |
+| `PUT /estimates/:id/transitions/mark_as_draft` | `estimates.SetStatus` | Use `estimates.MarkAsDraft`. |
+| `PUT /estimates/:id/transitions/mark_as_approved` | `estimates.SetStatus` | Use `estimates.MarkAsApproved`. |
+| `PUT /estimates/:id/transitions/mark_as_rejected` | `estimates.SetStatus` | Use `estimates.MarkAsRejected`. |
+| `PUT /estimates/:id/transitions/convert_to_invoice` | `estimates.ConvertToInvoice` | Returns the estimate, including the new invoice URL. |
+| `GET /estimates/default_additional_text` | `estimates.GetDefaultAdditionalText` | Fetches the company default. |
+| `PUT /estimates/default_additional_text` | `estimates.SetDefaultAdditionalText` | Sets the company default. |
+| `DELETE /estimates/default_additional_text` | `estimates.DeleteDefaultAdditionalText` | Deletes the company default. |
 
 </details>
 
@@ -327,6 +379,21 @@ individual limitations.
 | Endpoint | Go SDK | Notes |
 | --- | --- | --- |
 | `GET /accounting/profit_and_loss/summary` | `accounting.GetProfitAndLossSummary` | Fetches the summary for the current accounting year to date; no filters. |
+
+</details>
+
+<details>
+<summary><strong>Properties</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/properties)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /properties` | `properties.List` | Paginates properties. Available only to unincorporated landlord companies. |
+| `GET /properties/:id` | `properties.Get` | Fetches one property by internal numeric ID. |
+| `POST /properties` | `properties.Create` | Creates a property. A Location-only response returns just the URL. |
+| `PUT /properties/:id` | `properties.Update` | Updates supplied fields and returns the property. |
+| `DELETE /properties/:id` | `properties.Delete` | Deletes a property. |
 
 </details>
 
@@ -517,9 +584,6 @@ individual limitations.
 | [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | `POST /bank_accounts` | Create a bank account |
 | [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | `PUT /bank_accounts/:id` | Update a bank account |
 | [Bank Accounts](https://dev.freeagent.com/docs/bank_accounts) | `DELETE /bank_accounts/:id` | Delete a bank account |
-| [CIS Bands](https://dev.freeagent.com/docs/cis_bands) | `GET /cis_bands` | List all CIS bands for a company |
-| [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | `GET /cis_settings` | Get CIS settings |
-| [CIS Settings](https://dev.freeagent.com/docs/cis_settings) | `PUT /cis_settings` | Update CIS settings |
 
 ## Not done
 
@@ -565,35 +629,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `GET /email_addresses` | Get a list of verified sender email addresses |
-
-</details>
-
-<details>
-<summary><strong>Estimates</strong> (0/19)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/estimates)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /estimates` | List all estimates |
-| `GET /estimates/:id` | Get a single estimate |
-| `GET /estimates/:id/pdf` | Get a single estimate as PDF |
-| `POST /estimates` | Create an estimate |
-| `PUT /estimates/:id` | Update an estimate |
-| `POST /estimate_items` | Create an estimate item |
-| `PUT /estimate_items/:id` | Update an estimate item |
-| `POST /estimates/:id/duplicate` | Duplicate an estimate |
-| `DELETE /estimate_items/:id` | Delete an estimate item |
-| `DELETE /estimates/:id` | Delete an estimate |
-| `POST /estimates/:id/send_email` | Email an estimate |
-| `PUT /estimates/:id/transitions/mark_as_sent` | Mark estimate as sent |
-| `PUT /estimates/:id/transitions/mark_as_draft` | Mark estimate as draft |
-| `PUT /estimates/:id/transitions/mark_as_approved` | Mark estimate as approved |
-| `PUT /estimates/:id/transitions/mark_as_rejected` | Mark estimate as rejected |
-| `PUT /estimates/:id/transitions/convert_to_invoice` | Convert estimate to an invoice |
-| `GET /estimates/default_additional_text` | Get default additional text |
-| `PUT /estimates/default_additional_text` | Update default additional text |
-| `DELETE /estimates/default_additional_text` | Delete default additional text |
 
 </details>
 
@@ -682,21 +717,6 @@ individual limitations.
 </details>
 
 <details>
-<summary><strong>Properties</strong> (0/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/properties)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /properties` | List all properties |
-| `GET /properties/:id` | Get a single property |
-| `POST /properties` | Create a property |
-| `PUT /properties/:id` | Update a property |
-| `DELETE /properties/:id` | Delete a property |
-
-</details>
-
-<details>
 <summary><strong>Sales Tax</strong> (0/1)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/sales_tax)
@@ -760,9 +780,9 @@ individual limitations.
 
 ## How endpoints are counted
 
-- Coverage excludes the Accountancy Practice API (5 endpoints), CIS Bands (1),
-  CIS Settings (2) and bank account creation, updates and deletion (3).
-  This leaves 46 of 49 areas and 208 of 219 documented endpoints in scope.
+- Coverage excludes the Accountancy Practice API (5 endpoints) and bank
+  account creation, updates and deletion (3).
+  This leaves 48 of 49 areas and 211 of 219 documented endpoints in scope.
 - Count each HTTP method and path once per area. Query filters, payload variants
   and multiple SDK helpers for the same endpoint do not add endpoints.
 - Count only dedicated SDK support. Generic `Client.APIRequest`, `Client.DoRequest`

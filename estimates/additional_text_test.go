@@ -1,0 +1,40 @@
+package estimates
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/testutil"
+)
+
+const textPath = "/estimates/default_additional_text"
+
+func TestGetDefaultAdditionalText(t *testing.T) {
+	for _, want := range []string{"Please respond within 21 working days", ""} {
+		c := testutil.MockSingleGET(t, textPath, `{"default_additional_text":"`+want+`"}`)
+		if got, err := GetDefaultAdditionalText(t.Context(), c); err != nil || got != want {
+			t.Errorf("got %q, %v; want %q", got, err, want)
+		}
+	}
+	testutil.CheckGETErrors(t, GetDefaultAdditionalText, textPath, "default_additional_text")
+}
+
+func TestSetDefaultAdditionalText(t *testing.T) {
+	for _, text := range []string{"Respond to this quote within 7 days", ""} {
+		body := `{"default_additional_text":"` + text + `"}`
+		c := mock(t, http.MethodPut, textPath, body, http.StatusOK, "", body)
+		if err := SetDefaultAdditionalText(t.Context(), c, text); err != nil {
+			t.Error(err)
+		}
+	}
+	checkForbidden(t, http.MethodPut, func(c *freeagent.Client) error { return SetDefaultAdditionalText(t.Context(), c, "x") })
+}
+
+func TestDeleteDefaultAdditionalText(t *testing.T) {
+	c := mock(t, http.MethodDelete, textPath, "", http.StatusOK, "", "")
+	if err := DeleteDefaultAdditionalText(t.Context(), c); err != nil {
+		t.Error(err)
+	}
+	checkForbidden(t, http.MethodDelete, func(c *freeagent.Client) error { return DeleteDefaultAdditionalText(t.Context(), c) })
+}
