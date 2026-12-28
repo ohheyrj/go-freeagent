@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
-	"regexp"
+
 	"strings"
 	"time"
 
@@ -31,23 +31,7 @@ func Get(ctx context.Context, c *freeagent.Client, id string) (Invoice, error) {
 // GetPDF returns the raw PDF bytes for an invoice identified by its
 // internal numeric ID, not its reference or resource URL.
 func GetPDF(ctx context.Context, c *freeagent.Client, invoiceID string) ([]byte, error) {
-	if err := validate.ID("invoice", invoiceID); err != nil {
-		return nil, err
-	}
-
-	var result struct {
-		PDF struct {
-			Content []byte `json:"content"`
-		} `json:"pdf"`
-	}
-	path := endpoint.Invoices + "/" + invoiceID + "/pdf"
-	if err := c.APIRequest(ctx, http.MethodGet, path, nil, &result); err != nil {
-		return nil, fmt.Errorf("get invoice PDF: %w", err)
-	}
-	if len(result.PDF.Content) == 0 {
-		return nil, fmt.Errorf("no PDF content available for invoice %s", invoiceID)
-	}
-	return result.PDF.Content, nil
+	return response.GetPDF(ctx, c, "invoice", endpoint.Invoices, invoiceID)
 }
 
 // List gets the complete list of invoices based on the view given.
@@ -189,8 +173,6 @@ func SendEmail(ctx context.Context, c *freeagent.Client, invoiceID string, opts 
 	return nil
 }
 
-var invoiceMonthsView = regexp.MustCompile(`^last_[1-9][0-9]*_months$`)
-
 func validInvoiceView(view string) bool {
 	switch view {
 	case "", "all", "recent_open_or_overdue", "open", "overdue",
@@ -198,7 +180,7 @@ func validInvoiceView(view string) bool {
 		"thank_you_emails", "reminder_emails":
 		return true
 	default:
-		return invoiceMonthsView.MatchString(view)
+		return validate.IsLastMonthsView(view)
 	}
 }
 

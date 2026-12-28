@@ -151,6 +151,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [categories](categories/) | List grouped categories, create categories and retrieve, update or delete by nominal code |
 | [company](company/) | Company details, business categories and tax timeline |
 | [contacts](contacts/) | List contacts by view, retrieve, create, update and delete contacts |
+| [creditnotes](creditnotes/) | List, retrieve, create, update and delete credit notes, manage line items, download PDFs, send email and change status |
 | [expenses](expenses/) | List, retrieve, create, update and delete expenses; retrieve mileage settings |
 | [invoices](invoices/) | Manage invoices, line items, status and default text; send email, collect Direct Debits, convert to credit notes, download PDFs and retrieve timelines and recurring templates. |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
@@ -237,6 +238,27 @@ To change a payment's recorded status, pass its `DueOn` date (YYYY-MM-DD) to
 `payroll.SetPaymentStatus(ctx, client, 2026, payment.DueOn, payroll.MarkAsPaid)`.
 Use `payroll.MarkAsUnpaid` to reverse the status. Both calls change records and
 return the updated tax year.
+
+### Credit notes
+
+Use `creditnotes.Create` with a contact URL and a date. Zero payment terms mean
+payment is due on receipt. For example, to credit a service charge:
+
+```go
+note, err := creditnotes.Create(ctx, client, creditnotes.CreateOptions{
+    Contact: client.ResourceURL("/contacts/7"),
+    DatedOn: "2026-12-01",
+    CreditNoteItems: []creditnotes.CreateItemOptions{
+        {Description: "Service credit", Quantity: "1", Price: "-25.00"},
+    },
+})
+```
+
+Pass the internal numeric ID, not the reference, to `creditnotes.Update`.
+Nil fields are unchanged. A `CreditNoteItemUpdate` without an ID adds a line;
+supply a line ID to edit it, or set `Destroy: 1` with that ID to remove it.
+`creditnotes.SetStatus` accepts `MarkAsSent` and `MarkAsDraft` and does not
+send email. Use `creditnotes.SendEmail` for delivery, with raw attachment bytes.
 
 ### Invoice updates and email
 

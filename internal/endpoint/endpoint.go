@@ -16,6 +16,7 @@ const (
 	CapitalAssetTypes           = "/capital_asset_types"
 	Cashflow                    = "/cashflow"
 	Categories                  = "/categories"
+	CreditNotes                 = "/credit_notes"
 	Company                     = "/company"
 	Contacts                    = "/contacts"
 	CorporationTaxReturns       = "/corporation_tax_returns"
