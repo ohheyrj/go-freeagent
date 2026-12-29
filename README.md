@@ -160,7 +160,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
 | [projects](projects/) | List projects by status, retrieve details, create, update and delete projects |
 | [properties](properties/) | List, retrieve, create, update and delete properties for unincorporated landlords |
-| [tasks](tasks/) | List tasks with an optional project filter; retrieve and delete tasks by ID |
+| [tasks](tasks/) | List tasks across projects or by project, create tasks under a project, and retrieve, update or delete tasks by ID |
 | [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
 | [timeslips](timeslips/) | List, retrieve, create, update and delete time entries |
 | [users](users/) | List, retrieve and delete users; identify the authenticated user |
@@ -309,6 +309,26 @@ return projects.Update(ctx, client, id, projects.UpdateOptions{
 
 Import `encoding/json` for `json.Number`. Nil update fields are unchanged.
 Use `new("")` to clear `StartsOn` or `EndsOn`, or `new(false)` to turn off a flag.
+
+### Tasks
+
+`tasks.Create` takes a numeric **project ID**. The SDK builds the project URL
+using the client's configured API base. Only the task name is required.
+
+```go
+task, err := tasks.Create(ctx, client, "17", tasks.CreateOptions{Name: "Planning"})
+if err != nil {
+    return err
+}
+taskID, err := task.ID()
+if err != nil {
+    return err
+}
+return tasks.Update(ctx, client, taskID, tasks.UpdateOptions{IsBillable: new(false)})
+```
+
+`tasks.Update` takes a **task ID** and leaves nil fields unchanged. Billing rates
+and periods are only available with Contacts & Projects permission.
 
 ### Credit notes
 

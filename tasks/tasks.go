@@ -3,9 +3,11 @@ package tasks
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"net/url"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/create"
 	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
@@ -58,4 +60,39 @@ func Get(ctx context.Context, c *freeagent.Client, taskID string) (Task, error) 
 		return Task{}, fmt.Errorf("get task: %w", err)
 	}
 	return result, nil
+}
+
+// Create adds a task to a project by numeric project ID. If FreeAgent returns
+// only a Location header, the returned task contains just its URL.
+func Create(ctx context.Context, c *freeagent.Client, projectID string, opts CreateOptions) (Task, error) {
+	if err := validate.ID("project", projectID); err != nil {
+		return Task{}, err
+	}
+	if err := validateCreate(opts); err != nil {
+		return Task{}, err
+	}
+
+	query := url.Values{}
+	query.Set("project", c.ResourceURL(endpoint.Projects+"/"+projectID))
+
+	path := endpoint.Tasks + "?" + query.Encode()
+
+	payload := map[string]CreateOptions{"task": opts}
+	return create.Post[Task](ctx, c, path, "task", payload)
+}
+
+// Update changes only the supplied fields of a task by numeric task ID.
+func Update(ctx context.Context, c *freeagent.Client, taskID string, opts UpdateOptions) error {
+	if err := validate.ID("task", taskID); err != nil {
+		return err
+	}
+	if err := validateUpdate(opts); err != nil {
+		return err
+	}
+
+	payload := map[string]UpdateOptions{"task": opts}
+	if err := c.APIRequest(ctx, http.MethodPut, endpoint.Tasks+"/"+taskID, payload, nil); err != nil {
+		return fmt.Errorf("update task: %w", err)
+	}
+	return nil
 }

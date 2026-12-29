@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **35 of 48 (72.9%)** — 30 complete, 5 partial |
-| In-scope endpoints supported | **160 of 211 (75.8%)** |
+| API areas with dedicated support | **35 of 48 (72.9%)** — 31 complete, 4 partial |
+| In-scope endpoints supported | **162 of 211 (76.8%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 30 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 5 areas, with 9 endpoints outstanding
+- [Completed](#completed): 31 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 4 areas, with 7 endpoints outstanding
 - [Out of scope](#out-of-scope): 8 endpoints
 - [Not done](#not-done): 13 areas, with 42 endpoints outstanding
 
@@ -444,6 +444,21 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Tasks</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/tasks)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /tasks` | `tasks.List` | Lists tasks with an optional project filter. |
+| `GET /tasks/:id` | `tasks.Get` | Fetches one task by internal numeric ID. |
+| `POST /tasks?project=:project` | `tasks.Create` | Creates a task under a project using its numeric project ID. |
+| `PUT /tasks/:id` | `tasks.Update` | Updates only the supplied fields by task ID. |
+| `DELETE /tasks/:id` | `tasks.Delete` | Deletes a task by internal ID. |
+
+</details>
+
+<details>
 <summary><strong>Trial Balance</strong> (2/2)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/trial_balance)
@@ -511,28 +526,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `GET /approve_app` | Open the browser authorization page (handled by the application) |
-
-</details>
-
-<details>
-<summary><strong>Tasks</strong> (3/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/tasks)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /tasks` | `tasks.List` | Lists tasks with an optional project filter. |
-| `GET /tasks/:id` | `tasks.Get` | Fetches one task by internal numeric ID. |
-| `DELETE /tasks/:id` | `tasks.Delete` | Deletes a task by internal ID. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /tasks` | Create a task under a certain project |
-| `PUT /tasks/:id` | Update a task |
 
 </details>
 
