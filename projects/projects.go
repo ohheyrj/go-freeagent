@@ -3,8 +3,10 @@ package projects
 import (
 	"context"
 	"fmt"
+	"net/http"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/create"
 	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
@@ -56,4 +58,29 @@ func Get(ctx context.Context, c *freeagent.Client, projectID string) (Project, e
 // Delete removes a project by its internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, projectID string) error {
 	return resource.Delete(ctx, c, "project", endpoint.Projects, projectID)
+}
+
+// Create returns the saved project, using the Location header if the body
+// omits its URL. A Location-only response returns just the project URL.
+func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Project, error) {
+	if err := validateCreate(opts); err != nil {
+		return Project{}, err
+	}
+	payload := map[string]CreateOptions{"project": opts}
+	return create.Post[Project](ctx, c, endpoint.Projects, "project", payload)
+}
+
+// Update changes the supplied fields of a project by internal numeric ID.
+func Update(ctx context.Context, c *freeagent.Client, projectID string, opts UpdateOptions) error {
+	if err := validate.ID("project", projectID); err != nil {
+		return err
+	}
+	if err := validateUpdate(opts); err != nil {
+		return err
+	}
+	payload := map[string]UpdateOptions{"project": opts}
+	if err := c.APIRequest(ctx, http.MethodPut, endpoint.Projects+"/"+projectID, payload, nil); err != nil {
+		return fmt.Errorf("update project: %w", err)
+	}
+	return nil
 }

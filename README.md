@@ -158,7 +158,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [invoices](invoices/) | Manage invoices, line items, status and default text; send email, collect Direct Debits, convert to credit notes, download PDFs and retrieve timelines and recurring templates. |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
-| [projects](projects/) | List projects by status, retrieve details and delete projects |
+| [projects](projects/) | List projects by status, retrieve details, create, update and delete projects |
 | [properties](properties/) | List, retrieve, create, update and delete properties for unincorporated landlords |
 | [tasks](tasks/) | List tasks with an optional project filter; retrieve and delete tasks by ID |
 | [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
@@ -280,6 +280,35 @@ To change a payment's recorded status, pass its `DueOn` date (YYYY-MM-DD) to
 `payroll.SetPaymentStatus(ctx, client, 2026, payment.DueOn, payroll.MarkAsPaid)`.
 Use `payroll.MarkAsUnpaid` to reverse the status. Both calls change records and
 return the updated tax year.
+
+### Projects
+
+Use a contact resource URL when creating a project and the project's numeric ID
+when updating it. `projects.List` takes a lowercase view such as `"active"`;
+`Create` and `Update` use status constants such as `projects.StatusActive`.
+
+```go
+project, err := projects.Create(ctx, client, projects.CreateOptions{
+    Name:        "Consulting",
+    ContactURL:  client.ResourceURL("/contacts/23"),
+    Status:      projects.StatusActive,
+    Currency:    "GBP",
+    BudgetUnits: projects.BudgetHours,
+})
+if err != nil {
+    return err
+}
+id, err := project.ID()
+if err != nil {
+    return err
+}
+return projects.Update(ctx, client, id, projects.UpdateOptions{
+    Budget: new(json.Number("40")),
+})
+```
+
+Import `encoding/json` for `json.Number`. Nil update fields are unchanged.
+Use `new("")` to clear `StartsOn` or `EndsOn`, or `new(false)` to turn off a flag.
 
 ### Credit notes
 

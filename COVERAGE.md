@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **35 of 48 (72.9%)** — 29 complete, 6 partial |
-| In-scope endpoints supported | **158 of 211 (74.9%)** |
+| API areas with dedicated support | **35 of 48 (72.9%)** — 30 complete, 5 partial |
+| In-scope endpoints supported | **160 of 211 (75.8%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 29 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 6 areas, with 11 endpoints outstanding
+- [Completed](#completed): 30 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 5 areas, with 9 endpoints outstanding
 - [Out of scope](#out-of-scope): 8 endpoints
 - [Not done](#not-done): 13 areas, with 42 endpoints outstanding
 
@@ -402,6 +402,21 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Projects</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/projects)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /projects` | `projects.List` | Lists projects by view. |
+| `GET /projects/:id` | `projects.Get` | Fetches a project by internal ID, including its contact URL and currency. |
+| `POST /projects` | `projects.Create` | Creates a project for a contact and returns the saved project. |
+| `PUT /projects/:id` | `projects.Update` | Updates only the supplied fields by internal ID. |
+| `DELETE /projects/:id` | `projects.Delete` | Deletes a project. |
+
+</details>
+
+<details>
 <summary><strong>Properties</strong> (5/5)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/properties)
@@ -496,28 +511,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `GET /approve_app` | Open the browser authorization page (handled by the application) |
-
-</details>
-
-<details>
-<summary><strong>Projects</strong> (3/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/projects)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /projects` | `projects.List` | Lists projects by view. |
-| `GET /projects/:id` | `projects.Get` | Fetches a project by internal ID, including its contact URL and currency. |
-| `DELETE /projects/:id` | `projects.Delete` | Deletes a project. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /projects` | Create a project |
-| `PUT /projects/:id` | Update a project |
 
 </details>
 
