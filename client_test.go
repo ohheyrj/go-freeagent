@@ -81,6 +81,54 @@ func TestAPIRequestRefreshAndRetry(t *testing.T) {
 	}
 }
 
+func TestPostFileRefreshAndRetry(t *testing.T) {
+	c := refreshClient(t, nil)
+	var firstBody, firstType string
+	calls := 0
+	c.HTTPClient = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if calls == 2 {
+			checkTokenRequest(t, r, "refresh_token")
+			return response(200, `{"access_token":"new","refresh_token":"rotated"}`), nil
+		}
+		body, err := io.ReadAll(r.Body)
+		r.Body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if calls == 1 {
+			firstBody, firstType = string(body), r.Header.Get("Content-Type")
+			if !strings.Contains(firstBody, "file data") || !strings.HasPrefix(firstType, "multipart/form-data; boundary=") {
+				t.Fatal("missing multipart data")
+			}
+			return response(401, ""), nil
+		}
+		if string(body) != firstBody || r.Header.Get("Content-Type") != firstType || r.Header.Get("Authorization") != "Bearer new" {
+			t.Fatal("retry did not preserve the multipart body and refresh authorization")
+		}
+		return response(200, ""), nil
+	})}
+	if err := c.PostFile(t.Context(), "/items", "file", "test.csv", []byte("file data")); err != nil || calls != 3 {
+		t.Fatalf("PostFile: %v, requests: %d", err, calls)
+	}
+}
+
+func TestPostFileInvalidInput(t *testing.T) {
+	c := &Client{}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := c.PostFile(ctx, "/items", "file", "a.csv", nil); !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected cancellation, got %v", err)
+	}
+	for _, tc := range []struct{ field, filename string }{
+		{"", "a.csv"}, {"file\r\n", "a.csv"}, {"file", "../a.csv"}, {"file", "a\n.csv"},
+	} {
+		if err := c.PostFile(t.Context(), "/items", tc.field, tc.filename, nil); err == nil {
+			t.Errorf("accepted %q, %q", tc.field, tc.filename)
+		}
+	}
+}
+
 func TestAPIRequestTokenStoreFailure(t *testing.T) {
 	failure := errors.New("storage unavailable")
 	c := refreshClient(t, saveFunc(func(Tokens) error { return failure }))

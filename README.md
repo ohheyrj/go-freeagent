@@ -143,7 +143,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [accounting](accounting/) | Balance sheets and trial balances, including opening balances; profit and loss summaries |
 | [accountlocks](accountlocks/) | List account locks and permitted dates; set or remove the user lock (Full Access required) |
 | [attachments](attachments/) | Retrieve metadata, download files up to 20 MiB and delete attachments |
-| [bank](bank/) | List and retrieve accounts; list, retrieve and delete transactions; manage explanations and their attachments |
+| [bank](bank/) | List and retrieve accounts; upload statements; list, retrieve and delete transactions; manage explanations and their attachments |
 | [bankfeeds](bankfeeds/) | List bank feeds or retrieve one by feed ID, including connection status and authentication expiry when available |
 | [bills](bills/) | List, retrieve, create, update and delete supplier bills, including line items |
 | [capitalassets](capitalassets/) | List and retrieve assets with optional history; list, retrieve, create, rename and delete asset types |
@@ -174,6 +174,25 @@ reference. For `categories.Delete`, pass the nominal code instead.
 Use `bank.DeleteTransactionExplanationAttachment` for one file and
 `bank.DeleteAllTransactionExplanationAttachments` for every file on that
 explanation. Neither deletes the explanation itself.
+
+### Bank statements
+
+Use a numeric bank account ID and either structured transactions or a file.
+For example, to submit a statement as JSON:
+
+```go
+err := bank.UploadStatement(ctx, client, "17", []bank.StatementTransaction{
+    {DatedOn: "2026-04-06", Description: "Supplies", Amount: "-42.50"},
+})
+```
+
+For a file, use `bank.UploadStatementFile(ctx, client, "17", "April.ofx", data)`
+with raw bytes, not base64. FreeAgent recommends OFX and also supports QIF and
+some CSV formats. The client buffers the multipart request for token refresh.
+
+**Success confirms upload, not import.** Check `bank.ListTransactions` or the
+FreeAgent app before retrying. Send each day's transactions together because
+FreeAgent deduplicates against existing rows by date, amount and description.
 
 ### Categories
 

@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **35 of 48 (72.9%)** — 33 complete, 2 partial |
-| In-scope endpoints supported | **167 of 211 (79.1%)** |
+| API areas with dedicated support | **35 of 48 (72.9%)** — 34 complete, 1 partial |
+| In-scope endpoints supported | **168 of 211 (79.6%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 33 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 2 areas, with 2 endpoints outstanding
+- [Completed](#completed): 34 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 1 area, with 1 endpoint outstanding
 - [Out of scope](#out-of-scope): 8 endpoints
 - [Not done](#not-done): 13 areas, with 42 endpoints outstanding
 
@@ -114,6 +114,20 @@ individual limitations.
 | `POST /bank_transaction_explanations` | `bank.CreateTransactionExplanation` | Categorizes an existing transaction. |
 | `PUT /bank_transaction_explanations/:id` | `bank.ApproveTransactionExplanation`, `bank.UpdateTransactionExplanation` | Clears `marked_for_review` to approve a suggestion, or updates the category or description. |
 | `DELETE /bank_transaction_explanations/:id` | `bank.DeleteTransactionExplanation` | Removes an explanation by internal ID without deleting the underlying transaction. |
+
+</details>
+
+<details>
+<summary><strong>Bank Transactions</strong> (4/4)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/bank_transactions)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /bank_transactions` | `bank.ListTransactions` | Lists transactions for a bank account, with view and date filters. |
+| `GET /bank_transactions/:id` | `bank.GetTransaction` | Fetches one transaction by internal ID, including its date, amount, unexplained amount, and any nested explanations with their review status. |
+| `DELETE /bank_transaction/:id` | `bank.DeleteTransaction` | Deletes a fully unexplained transaction. |
+| `POST /bank_transactions/statement` | `bank.UploadStatement`, `bank.UploadStatementFile` | Submits JSON transactions or a multipart file. Verify the import separately. |
 
 </details>
 
@@ -521,27 +535,6 @@ individual limitations.
 </details>
 
 ## Partially completed
-
-<details>
-<summary><strong>Bank Transactions</strong> (3/4)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/bank_transactions)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /bank_transactions` | `bank.ListTransactions` | Lists transactions for a bank account, with view and date filters. |
-| `GET /bank_transactions/:id` | `bank.GetTransaction` | Fetches one transaction by internal ID, including its date, amount, unexplained amount, and any nested explanations with their review status. |
-| `DELETE /bank_transaction/:id` | `bank.DeleteTransaction` | Deletes a fully unexplained transaction. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /bank_transactions/statement` | Upload a bank statement |
-
-</details>
 
 <details>
 <summary><strong>OAuth</strong> (1/2)</summary>
