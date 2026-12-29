@@ -28,6 +28,7 @@ const (
 	Estimates                   = "/estimates"
 	Expenses                    = "/expenses"
 	FinalAccountsReports        = "/final_accounts_reports"
+	HirePurchases               = "/hire_purchases"
 	Invoices                    = "/invoices"
 	JournalSets                 = "/journal_sets"
 	Payroll                     = "/payroll"

@@ -173,6 +173,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [estimates](estimates/) | List, retrieve, create, update, duplicate, email and delete estimates; manage items, status, PDFs and default additional text; convert to invoices |
 | [expenses](expenses/) | List, retrieve, create, update and delete expenses; retrieve mileage settings |
 | [finalaccountsreports](finalaccountsreports/) | List final accounts reports, retrieve one by period end and mark it as filed or unfiled |
+| [hirepurchases](hirepurchases/) | List and retrieve hire purchases, including bill and liability category URLs |
 | [invoices](invoices/) | Manage invoices, line items, status and default text; send email, collect Direct Debits, convert to credit notes, download PDFs and retrieve timelines and recurring templates. |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
@@ -312,6 +313,17 @@ To record a filing, call `finalaccountsreports.SetFilingStatus(ctx, client, repo
 Use `MarkAsUnfiled` to reverse the marking. Both actions return the updated
 report; neither submits accounts. Changing the status requires Full Access or,
 for a practice-managed company, Account Manager access.
+
+### Hire purchases
+
+For UK companies with Bills access, `hirepurchases.List(ctx, client)` returns
+all hire purchases. Pass the **hire purchase ID**, not the bill ID, to
+`hirepurchases.Get(ctx, client, "42")`. The `Bill` and liability category
+fields contain resource URLs.
+
+These endpoints are read-only. To create or remove a hire purchase on an
+existing bill, set `IsPaidByHirePurchase` to `new(true)` or `new(false)` in
+`bills.UpdateOptions` and call `bills.Update` with the bill ID.
 
 ### Journal sets
 
