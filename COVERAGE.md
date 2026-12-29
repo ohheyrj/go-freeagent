@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **36 of 48 (75.0%)** — 36 complete, 0 partial |
-| In-scope endpoints supported | **170 of 211 (80.6%)** |
+| API areas with dedicated support | **37 of 48 (77.1%)** — 37 complete, 0 partial |
+| In-scope endpoints supported | **174 of 211 (82.5%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,10 +15,10 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 36 areas with every in-scope endpoint supported
+- [Completed](#completed): 37 areas with every in-scope endpoint supported
 - [Partially completed](#partially-completed): 0 areas
 - [Out of scope](#out-of-scope): 8 endpoints
-- [Not done](#not-done): 12 areas, with 41 endpoints outstanding
+- [Not done](#not-done): 11 areas, with 37 endpoints outstanding
 
 Expand an area to see its endpoints. Paths are relative to `/v2`. SDK resource
 operations take a `context.Context` followed by a `*freeagent.Client`. Completed
@@ -342,6 +342,20 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Final Accounts Reports</strong> (4/4)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/final_accounts_reports)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /final_accounts_reports` | `finalaccountsreports.List` | Lists all reports with automatic pagination. |
+| `GET /final_accounts_reports/:period_ends_on` | `finalaccountsreports.Get` | Fetches a report by period end date. |
+| `PUT /final_accounts_reports/:period_ends_on/mark_as_filed` | `finalaccountsreports.SetFilingStatus` | Pass `finalaccountsreports.MarkAsFiled` to record a filing. |
+| `PUT /final_accounts_reports/:period_ends_on/mark_as_unfiled` | `finalaccountsreports.SetFilingStatus` | Pass `finalaccountsreports.MarkAsUnfiled` to mark the report as unfiled. |
+
+</details>
+
+<details>
 <summary><strong>Income Tax Returns</strong> (6/6)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/income_tax_returns)
@@ -592,20 +606,6 @@ No partially completed areas.
 
 </details>
 
-
-<details>
-<summary><strong>Final Accounts Reports</strong> (0/4)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/final_accounts_reports)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /final_accounts_reports` | List Final Accounts Reports for a company |
-| `GET /final_accounts_reports/:period_ends_on` | Fetch details for a Final Accounts Report |
-| `PUT /final_accounts_reports/:period_ends_on/mark_as_filed` | Mark a Final Accounts Report as Filed |
-| `PUT /final_accounts_reports/:period_ends_on/mark_as_unfiled` | Mark a Final Accounts Report as Unfiled |
-
-</details>
 
 <details>
 <summary><strong>Hire Purchases</strong> (0/2)</summary>
