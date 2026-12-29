@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **35 of 48 (72.9%)** — 35 complete, 0 partial |
-| In-scope endpoints supported | **169 of 211 (80.1%)** |
+| API areas with dedicated support | **36 of 48 (75.0%)** — 36 complete, 0 partial |
+| In-scope endpoints supported | **170 of 211 (80.6%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,10 +15,10 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 35 areas with every in-scope endpoint supported
+- [Completed](#completed): 36 areas with every in-scope endpoint supported
 - [Partially completed](#partially-completed): 0 areas
 - [Out of scope](#out-of-scope): 8 endpoints
-- [Not done](#not-done): 13 areas, with 42 endpoints outstanding
+- [Not done](#not-done): 12 areas, with 41 endpoints outstanding
 
 Expand an area to see its endpoints. Paths are relative to `/v2`. SDK resource
 operations take a `context.Context` followed by a `*freeagent.Client`. Completed
@@ -282,6 +282,17 @@ individual limitations.
 | `POST /credit_notes/:id/send_email` | `creditnotes.SendEmail` | Sends a credit note with optional attachments. |
 | `PUT /credit_notes/:id/transitions/mark_as_sent` | `creditnotes.SetStatus` | Marks as sent without emailing. |
 | `PUT /credit_notes/:id/transitions/mark_as_draft` | `creditnotes.SetStatus` | Returns the credit note to draft. |
+
+</details>
+
+<details>
+<summary><strong>Email Addresses</strong> (1/1)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/email_addresses)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /email_addresses` | `emailaddresses.List` | Returns verified sender addresses with display names preserved. |
 
 </details>
 
@@ -581,16 +592,6 @@ No partially completed areas.
 
 </details>
 
-<details>
-<summary><strong>Email Addresses</strong> (0/1)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/email_addresses)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /email_addresses` | Get a list of verified sender email addresses |
-
-</details>
 
 <details>
 <summary><strong>Final Accounts Reports</strong> (0/4)</summary>
