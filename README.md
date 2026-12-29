@@ -162,7 +162,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [properties](properties/) | List, retrieve, create, update and delete properties for unincorporated landlords |
 | [tasks](tasks/) | List tasks across projects or by project, create tasks under a project, and retrieve, update or delete tasks by ID |
 | [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
-| [timeslips](timeslips/) | List, retrieve, create, update and delete time entries |
+| [timeslips](timeslips/) | List, retrieve, create, update and delete time entries; start and stop timers |
 | [users](users/) | List, retrieve and delete users; identify the authenticated user |
 
 ### Deleting resources
@@ -329,6 +329,13 @@ return tasks.Update(ctx, client, taskID, tasks.UpdateOptions{IsBillable: new(fal
 
 `tasks.Update` takes a **task ID** and leaves nil fields unchanged. Billing rates
 and periods are only available with Contacts & Projects permission.
+
+### Timeslip timers
+
+Call `timeslips.StartTimer(ctx, client, "42")` to start timing an existing
+entry. When work finishes, call `timeslips.StopTimer(ctx, client, "42")`.
+Both calls take the **timeslip ID**, not the task ID, and return the updated
+`timeslips.Timeslip` and an error. Stopping the timer keeps the entry.
 
 ### Credit notes
 

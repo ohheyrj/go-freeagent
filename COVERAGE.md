@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **35 of 48 (72.9%)** — 31 complete, 4 partial |
-| In-scope endpoints supported | **162 of 211 (76.8%)** |
+| API areas with dedicated support | **35 of 48 (72.9%)** — 32 complete, 3 partial |
+| In-scope endpoints supported | **164 of 211 (77.7%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 31 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 4 areas, with 7 endpoints outstanding
+- [Completed](#completed): 32 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 3 areas, with 5 endpoints outstanding
 - [Out of scope](#out-of-scope): 8 endpoints
 - [Not done](#not-done): 13 areas, with 42 endpoints outstanding
 
@@ -459,6 +459,23 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Timeslips</strong> (7/7)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/timeslips)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /timeslips` | `timeslips.List` | Supports view, user, project, task, and date filters. |
+| `GET /timeslips/:id` | `timeslips.Get` | Fetches one time entry by internal numeric ID. |
+| `POST /timeslips` | `timeslips.Create` | Creates a time entry. |
+| `PUT /timeslips/:id` | `timeslips.Update` | Updates only the specified fields. |
+| `DELETE /timeslips/:id` | `timeslips.Delete` | Deletes a time entry. |
+| `POST /timeslips/:id/timer` | `timeslips.StartTimer` | Starts the timer and returns the updated time entry. |
+| `DELETE /timeslips/:id/timer` | `timeslips.StopTimer` | Stops the timer and returns the updated time entry. |
+
+</details>
+
+<details>
 <summary><strong>Trial Balance</strong> (2/2)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/trial_balance)
@@ -526,30 +543,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `GET /approve_app` | Open the browser authorization page (handled by the application) |
-
-</details>
-
-<details>
-<summary><strong>Timeslips</strong> (5/7)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/timeslips)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /timeslips` | `timeslips.List` | Supports view, user, project, task, and date filters. |
-| `GET /timeslips/:id` | `timeslips.Get` | Fetches one time entry by internal numeric ID. |
-| `POST /timeslips` | `timeslips.Create` | Creates a time entry. |
-| `PUT /timeslips/:id` | `timeslips.Update` | Updates only the specified fields. |
-| `DELETE /timeslips/:id` | `timeslips.Delete` | Deletes a time entry. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /timeslips/:id/timer` | Start a Timer |
-| `DELETE /timeslips/:id/timer` | Stop a Timer |
 
 </details>
 

@@ -164,3 +164,30 @@ func Get(ctx context.Context, c *freeagent.Client, timeslipID string) (Timeslip,
 	}
 	return result, nil
 }
+
+// StartTimer starts the timer for a timeslip by numeric ID and returns the updated entry.
+func StartTimer(ctx context.Context, c *freeagent.Client, timeslipID string) (Timeslip, error) {
+	return setTimer(ctx, c, timeslipID, http.MethodPost)
+}
+
+// StopTimer stops the timer for a timeslip by numeric ID and returns the updated entry.
+func StopTimer(ctx context.Context, c *freeagent.Client, timeslipID string) (Timeslip, error) {
+	return setTimer(ctx, c, timeslipID, http.MethodDelete)
+}
+
+func setTimer(ctx context.Context, c *freeagent.Client, timeslipID, method string) (Timeslip, error) {
+	path, err := timeslipEndpoint(timeslipID)
+	if err != nil {
+		return Timeslip{}, err
+	}
+
+	_, body, err := c.DoRequest(ctx, method, path+"/timer", nil)
+	if err != nil {
+		return Timeslip{}, fmt.Errorf("update timeslip timer (%s): %w", method, err)
+	}
+	result, err := response.Decode[Timeslip](body, "timeslip")
+	if err != nil {
+		return Timeslip{}, fmt.Errorf("decode timeslip timer response: %w", err)
+	}
+	return result, nil
+}
