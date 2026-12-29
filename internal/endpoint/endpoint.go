@@ -27,6 +27,7 @@ const (
 	EstimateItems               = "/estimate_items"
 	Estimates                   = "/estimates"
 	Expenses                    = "/expenses"
+	FinalAccountsReports        = "/final_accounts_reports"
 	Invoices                    = "/invoices"
 	JournalSets                 = "/journal_sets"
 	Payroll                     = "/payroll"
