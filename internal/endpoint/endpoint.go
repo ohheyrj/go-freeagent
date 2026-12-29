@@ -3,6 +3,7 @@ package endpoint
 
 const (
 	AccountLocks = "/account_locks"
+	ApproveApp   = "/approve_app"
 	Attachments  = "/attachments"
 	BalanceSheet = "/accounting/balance_sheet"
 	BankAccounts = "/bank_accounts"

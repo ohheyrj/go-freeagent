@@ -11,10 +11,10 @@ import (
 // DefaultBaseURL is the production FreeAgent API prefix.
 const DefaultBaseURL = "https://api.freeagent.com/v2"
 
-// Config supplies credentials and request settings to [NewClient] and
+// Config supplies settings to [NewClient], [AuthorizationURL] and
 // [ExchangeAuthorizationCode]. The SDK never loads credentials from disk or the environment.
 type Config struct {
-	// AccessToken is required by NewClient, but not for authorization code exchange.
+	// AccessToken is required by NewClient, but not to start or complete authorization.
 	AccessToken string
 	// RefreshToken enables automatic refresh when both client credentials are supplied.
 	RefreshToken string

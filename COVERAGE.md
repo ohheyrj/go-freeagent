@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **35 of 48 (72.9%)** — 34 complete, 1 partial |
-| In-scope endpoints supported | **168 of 211 (79.6%)** |
+| API areas with dedicated support | **35 of 48 (72.9%)** — 35 complete, 0 partial |
+| In-scope endpoints supported | **169 of 211 (80.1%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 34 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 1 area, with 1 endpoint outstanding
+- [Completed](#completed): 35 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 0 areas
 - [Out of scope](#out-of-scope): 8 endpoints
 - [Not done](#not-done): 13 areas, with 42 endpoints outstanding
 
@@ -391,6 +391,19 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>OAuth</strong> (2/2)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/oauth)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /approve_app` | `freeagent.AuthorizationURL` | Builds the browser URL. The application redirects the user and verifies callback state. |
+| `POST /token_endpoint` (authorization code) | `freeagent.ExchangeAuthorizationCode` | Returns tokens to the caller without saving them. |
+| `POST /token_endpoint` (refresh token) | Automatic in `Client.DoRequest` | With refresh credentials, refreshes once on `401` and optionally saves tokens via `TokenStore`. |
+
+</details>
+
+<details>
 <summary><strong>Payroll</strong> (4/4)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/payroll)
@@ -536,25 +549,7 @@ individual limitations.
 
 ## Partially completed
 
-<details>
-<summary><strong>OAuth</strong> (1/2)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/oauth)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `POST /token_endpoint` (authorization code) | `freeagent.ExchangeAuthorizationCode` | Returns tokens to the caller without saving them. |
-| `POST /token_endpoint` (refresh token) | Automatic in `Client.DoRequest` | With refresh credentials, refreshes once on `401` and optionally saves tokens via `TokenStore`. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /approve_app` | Open the browser authorization page (handled by the application) |
-
-</details>
+No partially completed areas.
 
 ## Out of scope
 
@@ -752,8 +747,8 @@ individual limitations.
   and multiple SDK helpers for the same endpoint do not add endpoints.
 - Count only dedicated SDK support. Generic `Client.APIRequest`, `Client.DoRequest`
   and `Paginate` are excluded. These figures do not measure Go test coverage.
-- OAuth code exchange and refresh share `POST /token_endpoint`. The application
-  opens `GET /approve_app`, so only one of the two OAuth endpoints is covered.
+- OAuth code exchange and refresh share `POST /token_endpoint`. The SDK builds
+  the `GET /approve_app` URL; the application handles browser navigation.
 - The Tasks documentation shows `DELETE /users/:id` under “Delete a task”.
   The SDK uses `DELETE /tasks/:id` instead. This inferred path and the documented
   singular `DELETE /bank_transaction/:id` have not been verified in a sandbox.

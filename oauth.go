@@ -12,6 +12,33 @@ import (
 	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 )
 
+// AuthorizationURL builds the browser URL for FreeAgent's authorization code flow.
+// Only cfg.ClientID and cfg.BaseURL are used. Pass the registered redirect URI
+// unescaped. An empty state is omitted; applications should supply a fresh,
+// unpredictable state bound to the session and verify it before exchanging the code.
+func AuthorizationURL(cfg Config, redirectURI, state string) (string, error) {
+	if strings.TrimSpace(cfg.ClientID) == "" {
+		return "", fmt.Errorf("authorization requires a client ID")
+	}
+	redirect, err := url.Parse(redirectURI)
+	if err != nil || !redirect.IsAbs() || strings.Contains(redirectURI, "#") {
+		return "", fmt.Errorf("expected an absolute redirect URI without a fragment")
+	}
+	c, err := cfg.client()
+	if err != nil {
+		return "", err
+	}
+	query := url.Values{
+		"client_id":     {cfg.ClientID},
+		"response_type": {"code"},
+		"redirect_uri":  {redirectURI},
+	}
+	if state != "" {
+		query.Set("state", state)
+	}
+	return c.ResourceURL(endpoint.ApproveApp) + "?" + query.Encode(), nil
+}
+
 // ExchangeAuthorizationCode exchanges a code for tokens without saving them.
 // Set cfg.ClientID and cfg.ClientSecret and use the same redirect URI and API
 // environment as the authorization request. No access token is required.

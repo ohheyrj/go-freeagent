@@ -2,8 +2,56 @@ package freeagent
 
 import (
 	"net/http"
+	"net/url"
+	"reflect"
 	"testing"
 )
+
+func TestAuthorizationURL(t *testing.T) {
+	const redirect = "https://app.example.test/callback?from=a%2Bb&x=1"
+	const state = "abc +&=/雪"
+	cfg := Config{ClientID: "id+&", ClientSecret: "secret", AccessToken: "access", RefreshToken: "refresh"}
+	got, err := AuthorizationURL(cfg, redirect, state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, err := url.Parse(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := url.Values{"client_id": {cfg.ClientID}, "response_type": {"code"}, "redirect_uri": {redirect}, "state": {state}}
+	if !reflect.DeepEqual(u.Query(), want) {
+		t.Errorf("unexpected authorization parameters: %v", u.Query())
+	}
+	u.RawQuery = ""
+	if u.String() != DefaultBaseURL+"/approve_app" {
+		t.Errorf("unexpected authorization endpoint: %s", u)
+	}
+}
+
+func TestAuthorizationURLCustomBase(t *testing.T) {
+	cfg := Config{ClientID: "id", BaseURL: "https://sandbox.example.test/v2/"}
+	got, err := AuthorizationURL(cfg, "app:/callback", "")
+	const want = "https://sandbox.example.test/v2/approve_app?client_id=id&redirect_uri=app%3A%2Fcallback&response_type=code"
+	if err != nil || got != want {
+		t.Fatalf("AuthorizationURL = %q, %v; want %q", got, err, want)
+	}
+}
+
+func TestAuthorizationURLInvalidInput(t *testing.T) {
+	for _, tc := range []struct{ id, base, redirect string }{
+		{" ", "", "https://app.example.test/callback"},
+		{"id", "", ""},
+		{"id", "", "/relative"},
+		{"id", "", "https://app.example.test/%zz"},
+		{"id", "", "https://app.example.test/callback#fragment"},
+		{"id", "invalid", "https://app.example.test/callback"},
+	} {
+		if got, err := AuthorizationURL(Config{ClientID: tc.id, BaseURL: tc.base}, tc.redirect, "state"); err == nil || got != "" {
+			t.Errorf("accepted invalid input %+v", tc)
+		}
+	}
+}
 
 func checkTokenRequest(t *testing.T, r *http.Request, grant string) {
 	t.Helper()

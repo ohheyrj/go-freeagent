@@ -72,11 +72,27 @@ Use an access token alone if your application handles refresh. A `401` then
 returns an error without a second request. For automatic refresh, supply
 `ClientID`, `ClientSecret` and `RefreshToken` as well as `AccessToken`.
 
+### Start browser authorization
+
+Register an application for [FreeAgent’s OAuth flow](https://dev.freeagent.com/docs/oauth).
+Set `cfg.ClientID` and, for a sandbox, `cfg.BaseURL`. Pass the registered redirect
+URI without pre-escaping it. No secret or access token is needed for this step.
+
+```go
+state := rand.Text() // crypto/rand
+approvalURL, err := freeagent.AuthorizationURL(cfg, redirectURI, state)
+if err != nil {
+    return err
+}
+```
+
+Store `state` in the user's session before directing their browser to `approvalURL`.
+The helper makes no HTTP request. In the callback, reject missing or mismatched
+state and consume the saved value once before exchanging the code.
+
 ### Exchange an authorization code
 
-Register an application and follow [FreeAgent’s OAuth flow](https://dev.freeagent.com/docs/oauth).
-Your application handles browser authorization and the callback. Use the same
-redirect URI and API environment for the exchange. The following helper assumes
+Use the same redirect URI and API environment for the exchange. The following helper assumes
 `cfg` contains the client ID, secret and a non-nil token store.
 
 ```go
