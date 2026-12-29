@@ -169,6 +169,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [company](company/) | Company details, business categories and tax timeline |
 | [contacts](contacts/) | List contacts by view, retrieve, create, update and delete contacts |
 | [creditnotes](creditnotes/) | List, retrieve, create, update and delete credit notes, manage line items, download PDFs, send email and change status |
+| [emailaddresses](emailaddresses/) | List verified sender email addresses, including display names |
 | [estimates](estimates/) | List, retrieve, create, update, duplicate, email and delete estimates; manage items, status, PDFs and default additional text; convert to invoices |
 | [expenses](expenses/) | List, retrieve, create, update and delete expenses; retrieve mileage settings |
 | [invoices](invoices/) | Manage invoices, line items, status and default text; send email, collect Direct Debits, convert to credit notes, download PDFs and retrieve timelines and recurring templates. |
@@ -249,6 +250,14 @@ settings, err := cis.UpdateSettings(ctx, client, cis.UpdateSettingsOptions{
 
 To remove a registration, set `DeregisterContractor` or `DeregisterSubcontractor`.
 Registering as a contractor generates CIS returns from the reporting start date.
+
+### Verified email senders
+
+`emailaddresses.List(ctx, client)` returns verified senders as a `[]string`.
+Check for an empty list before selecting a sender. You can pass the selected
+string, including its display name, directly to the `From` field of
+`invoices.EmailOptions`, `estimates.EmailOptions` or `creditnotes.EmailOptions`.
+Listing senders does not send an email.
 
 ### Estimates
 

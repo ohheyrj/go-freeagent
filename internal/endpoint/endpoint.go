@@ -23,6 +23,7 @@ const (
 	Contacts                    = "/contacts"
 	CorporationTaxReturns       = "/corporation_tax_returns"
 	CreditNotes                 = "/credit_notes"
+	EmailAddresses              = "/email_addresses"
 	EstimateItems               = "/estimate_items"
 	Estimates                   = "/estimates"
 	Expenses                    = "/expenses"
