@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **35 of 48 (72.9%)** — 29 complete, 6 partial |
-| In-scope endpoints supported | **158 of 211 (74.9%)** |
+| API areas with dedicated support | **35 of 48 (72.9%)** — 35 complete, 0 partial |
+| In-scope endpoints supported | **169 of 211 (80.1%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 29 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 6 areas, with 11 endpoints outstanding
+- [Completed](#completed): 35 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 0 areas
 - [Out of scope](#out-of-scope): 8 endpoints
 - [Not done](#not-done): 13 areas, with 42 endpoints outstanding
 
@@ -114,6 +114,20 @@ individual limitations.
 | `POST /bank_transaction_explanations` | `bank.CreateTransactionExplanation` | Categorizes an existing transaction. |
 | `PUT /bank_transaction_explanations/:id` | `bank.ApproveTransactionExplanation`, `bank.UpdateTransactionExplanation` | Clears `marked_for_review` to approve a suggestion, or updates the category or description. |
 | `DELETE /bank_transaction_explanations/:id` | `bank.DeleteTransactionExplanation` | Removes an explanation by internal ID without deleting the underlying transaction. |
+
+</details>
+
+<details>
+<summary><strong>Bank Transactions</strong> (4/4)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/bank_transactions)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /bank_transactions` | `bank.ListTransactions` | Lists transactions for a bank account, with view and date filters. |
+| `GET /bank_transactions/:id` | `bank.GetTransaction` | Fetches one transaction by internal ID, including its date, amount, unexplained amount, and any nested explanations with their review status. |
+| `DELETE /bank_transaction/:id` | `bank.DeleteTransaction` | Deletes a fully unexplained transaction. |
+| `POST /bank_transactions/statement` | `bank.UploadStatement`, `bank.UploadStatementFile` | Submits JSON transactions or a multipart file. Verify the import separately. |
 
 </details>
 
@@ -377,6 +391,19 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>OAuth</strong> (2/2)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/oauth)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /approve_app` | `freeagent.AuthorizationURL` | Builds the browser URL. The application redirects the user and verifies callback state. |
+| `POST /token_endpoint` (authorization code) | `freeagent.ExchangeAuthorizationCode` | Returns tokens to the caller without saving them. |
+| `POST /token_endpoint` (refresh token) | Automatic in `Client.DoRequest` | With refresh credentials, refreshes once on `401` and optionally saves tokens via `TokenStore`. |
+
+</details>
+
+<details>
 <summary><strong>Payroll</strong> (4/4)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/payroll)
@@ -398,6 +425,21 @@ individual limitations.
 | Endpoint | Go SDK | Notes |
 | --- | --- | --- |
 | `GET /accounting/profit_and_loss/summary` | `accounting.GetProfitAndLossSummary` | Fetches the summary for the current accounting year to date; no filters. |
+
+</details>
+
+<details>
+<summary><strong>Projects</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/projects)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /projects` | `projects.List` | Lists projects by view. |
+| `GET /projects/:id` | `projects.Get` | Fetches a project by internal ID, including its contact URL and currency. |
+| `POST /projects` | `projects.Create` | Creates a project for a contact and returns the saved project. |
+| `PUT /projects/:id` | `projects.Update` | Updates only the supplied fields by internal ID. |
+| `DELETE /projects/:id` | `projects.Delete` | Deletes a project. |
 
 </details>
 
@@ -429,6 +471,38 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Tasks</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/tasks)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /tasks` | `tasks.List` | Lists tasks with an optional project filter. |
+| `GET /tasks/:id` | `tasks.Get` | Fetches one task by internal numeric ID. |
+| `POST /tasks?project=:project` | `tasks.Create` | Creates a task under a project using its numeric project ID. |
+| `PUT /tasks/:id` | `tasks.Update` | Updates only the supplied fields by task ID. |
+| `DELETE /tasks/:id` | `tasks.Delete` | Deletes a task by internal ID. |
+
+</details>
+
+<details>
+<summary><strong>Timeslips</strong> (7/7)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/timeslips)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /timeslips` | `timeslips.List` | Supports view, user, project, task, and date filters. |
+| `GET /timeslips/:id` | `timeslips.Get` | Fetches one time entry by internal numeric ID. |
+| `POST /timeslips` | `timeslips.Create` | Creates a time entry. |
+| `PUT /timeslips/:id` | `timeslips.Update` | Updates only the specified fields. |
+| `DELETE /timeslips/:id` | `timeslips.Delete` | Deletes a time entry. |
+| `POST /timeslips/:id/timer` | `timeslips.StartTimer` | Starts the timer and returns the updated time entry. |
+| `DELETE /timeslips/:id/timer` | `timeslips.StopTimer` | Stops the timer and returns the updated time entry. |
+
+</details>
+
+<details>
 <summary><strong>Trial Balance</strong> (2/2)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/trial_balance)
@@ -437,6 +511,23 @@ individual limitations.
 | --- | --- | --- |
 | `GET /accounting/trial_balance/summary` | `accounting.GetTrialBalanceSummary` | Fetches account totals with optional `to_date` and `from_date` filters. |
 | `GET /accounting/trial_balance/summary/opening_balances` | `accounting.GetTrialBalanceOpeningBalances` | Paginates opening trial balance entries. |
+
+</details>
+
+<details>
+<summary><strong>Users</strong> (7/7)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/users)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /users` | `users.List` | Lists users in the default view. |
+| `GET /users/:id` | `users.Get` | Fetches one user by internal numeric ID. |
+| `GET /users/me` | `users.GetCurrent` | Fetches the authenticated user's profile. |
+| `POST /users` | `users.Create` | Creates a user with optional invitation and access settings. |
+| `PUT /users/:id` | `users.Update` | Updates selected fields by numeric user ID. |
+| `PUT /users/me` | `users.UpdateCurrent` | Updates the authenticated profile without an ID lookup. |
+| `DELETE /users/:id` | `users.Delete` | Deletes a user by internal ID. |
 
 </details>
 
@@ -458,138 +549,7 @@ individual limitations.
 
 ## Partially completed
 
-<details>
-<summary><strong>Bank Transactions</strong> (3/4)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/bank_transactions)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /bank_transactions` | `bank.ListTransactions` | Lists transactions for a bank account, with view and date filters. |
-| `GET /bank_transactions/:id` | `bank.GetTransaction` | Fetches one transaction by internal ID, including its date, amount, unexplained amount, and any nested explanations with their review status. |
-| `DELETE /bank_transaction/:id` | `bank.DeleteTransaction` | Deletes a fully unexplained transaction. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /bank_transactions/statement` | Upload a bank statement |
-
-</details>
-
-<details>
-<summary><strong>OAuth</strong> (1/2)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/oauth)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `POST /token_endpoint` (authorization code) | `freeagent.ExchangeAuthorizationCode` | Returns tokens to the caller without saving them. |
-| `POST /token_endpoint` (refresh token) | Automatic in `Client.DoRequest` | With refresh credentials, refreshes once on `401` and optionally saves tokens via `TokenStore`. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /approve_app` | Open the browser authorization page (handled by the application) |
-
-</details>
-
-<details>
-<summary><strong>Projects</strong> (3/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/projects)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /projects` | `projects.List` | Lists projects by view. |
-| `GET /projects/:id` | `projects.Get` | Fetches a project by internal ID, including its contact URL and currency. |
-| `DELETE /projects/:id` | `projects.Delete` | Deletes a project. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /projects` | Create a project |
-| `PUT /projects/:id` | Update a project |
-
-</details>
-
-<details>
-<summary><strong>Tasks</strong> (3/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/tasks)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /tasks` | `tasks.List` | Lists tasks with an optional project filter. |
-| `GET /tasks/:id` | `tasks.Get` | Fetches one task by internal numeric ID. |
-| `DELETE /tasks/:id` | `tasks.Delete` | Deletes a task by internal ID. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /tasks` | Create a task under a certain project |
-| `PUT /tasks/:id` | Update a task |
-
-</details>
-
-<details>
-<summary><strong>Timeslips</strong> (5/7)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/timeslips)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /timeslips` | `timeslips.List` | Supports view, user, project, task, and date filters. |
-| `GET /timeslips/:id` | `timeslips.Get` | Fetches one time entry by internal numeric ID. |
-| `POST /timeslips` | `timeslips.Create` | Creates a time entry. |
-| `PUT /timeslips/:id` | `timeslips.Update` | Updates only the specified fields. |
-| `DELETE /timeslips/:id` | `timeslips.Delete` | Deletes a time entry. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /timeslips/:id/timer` | Start a Timer |
-| `DELETE /timeslips/:id/timer` | Stop a Timer |
-
-</details>
-
-<details>
-<summary><strong>Users</strong> (4/7)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/users)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /users` | `users.List` | Lists users in the default view. |
-| `GET /users/:id` | `users.Get` | Fetches one user by internal numeric ID. |
-| `GET /users/me` | `users.GetCurrent` | Fetches the authenticated user's profile. |
-| `DELETE /users/:id` | `users.Delete` | Deletes a user by internal ID. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /users` | Create a user |
-| `PUT /users/:id` | Update a user |
-| `PUT /users/me` | Update personal profile |
-
-</details>
+No partially completed areas.
 
 ## Out of scope
 
@@ -787,8 +747,8 @@ individual limitations.
   and multiple SDK helpers for the same endpoint do not add endpoints.
 - Count only dedicated SDK support. Generic `Client.APIRequest`, `Client.DoRequest`
   and `Paginate` are excluded. These figures do not measure Go test coverage.
-- OAuth code exchange and refresh share `POST /token_endpoint`. The application
-  opens `GET /approve_app`, so only one of the two OAuth endpoints is covered.
+- OAuth code exchange and refresh share `POST /token_endpoint`. The SDK builds
+  the `GET /approve_app` URL; the application handles browser navigation.
 - The Tasks documentation shows `DELETE /users/:id` under “Delete a task”.
   The SDK uses `DELETE /tasks/:id` instead. This inferred path and the documented
   singular `DELETE /bank_transaction/:id` have not been verified in a sandbox.

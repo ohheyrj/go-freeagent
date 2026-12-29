@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strings"
@@ -111,6 +112,38 @@ func (c *Client) DoRequest(ctx context.Context, method, path string, body any, e
 		}
 	}
 
+	return c.doRequest(ctx, method, path, payload, extraHeaders...)
+}
+
+// PostFile sends a single multipart file field and discards the response body.
+// The encoded form is buffered so a token refresh can replay the same request.
+func (c *Client) PostFile(ctx context.Context, path, field, filename string, data []byte) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if strings.TrimSpace(field) == "" || strings.ContainsAny(field, "\r\n\x00") {
+		return fmt.Errorf("invalid multipart field name")
+	}
+	if strings.TrimSpace(filename) == "" || strings.ContainsAny(filename, "\r\n\x00/\\") {
+		return fmt.Errorf("expected a filename without a directory path")
+	}
+	var buf bytes.Buffer
+	form := multipart.NewWriter(&buf)
+	part, err := form.CreateFormFile(field, filename)
+	if err != nil {
+		return err
+	}
+	if _, err := part.Write(data); err != nil {
+		return err
+	}
+	if err := form.Close(); err != nil {
+		return err
+	}
+	_, _, err = c.doRequest(ctx, http.MethodPost, path, buf.Bytes(), map[string]string{"Content-Type": form.FormDataContentType()})
+	return err
+}
+
+func (c *Client) doRequest(ctx context.Context, method, path string, payload []byte, extraHeaders ...map[string]string) (*http.Response, []byte, error) {
 	target, err := url.Parse(path)
 	if err != nil {
 		return nil, nil, err

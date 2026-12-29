@@ -13,18 +13,48 @@ func TestGet(t *testing.T) {
 		"name": "Consulting",
 		"status": "Active",
 		"contact": "https://api.freeagent.com/v2/contacts/23",
-		"currency": "GBP"
+		"currency": "GBP",
+		"contact_name": "Acme Trading",
+		"contract_po_reference": "PO-42",
+		"budget": 0,
+		"budget_units": "Hours",
+		"hours_per_day": "7.5",
+		"normal_billing_rate": "125.00",
+		"billing_period": "hour",
+		"uses_project_invoice_sequence": true,
+		"is_ir35": true,
+		"include_unbilled_time_in_profitability": true,
+		"is_deletable": true,
+		"starts_on": "2026-01-01",
+		"ends_on": "2026-06-30",
+		"created_at": "2025-12-01T12:00:00Z",
+		"updated_at": "2026-01-02T12:00:00Z"
 	}}`)
 	got, err := Get(t.Context(), client, "17")
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := Project{
-		URL:        "https://api.freeagent.com/v2/projects/17",
-		Name:       "Consulting",
-		Status:     "Active",
-		ContactURL: "https://api.freeagent.com/v2/contacts/23",
-		Currency:   "GBP",
+		URL:                                "https://api.freeagent.com/v2/projects/17",
+		Name:                               "Consulting",
+		Status:                             "Active",
+		ContactURL:                         "https://api.freeagent.com/v2/contacts/23",
+		Currency:                           "GBP",
+		ContactName:                        "Acme Trading",
+		ContractPOReference:                "PO-42",
+		Budget:                             "0",
+		BudgetUnits:                        BudgetHours,
+		HoursPerDay:                        "7.5",
+		NormalBillingRate:                  "125.00",
+		BillingPeriod:                      BillingHour,
+		UsesProjectInvoiceSequence:         true,
+		IsIR35:                             true,
+		IncludeUnbilledTimeInProfitability: true,
+		IsDeletable:                        true,
+		StartsOn:                           "2026-01-01",
+		EndsOn:                             "2026-06-30",
+		CreatedAt:                          "2025-12-01T12:00:00Z",
+		UpdatedAt:                          "2026-01-02T12:00:00Z",
 	}
 	if got != want {
 		t.Errorf("project = %+v, want %+v", got, want)

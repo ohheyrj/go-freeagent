@@ -72,11 +72,27 @@ Use an access token alone if your application handles refresh. A `401` then
 returns an error without a second request. For automatic refresh, supply
 `ClientID`, `ClientSecret` and `RefreshToken` as well as `AccessToken`.
 
+### Start browser authorization
+
+Register an application for [FreeAgent’s OAuth flow](https://dev.freeagent.com/docs/oauth).
+Set `cfg.ClientID` and, for a sandbox, `cfg.BaseURL`. Pass the registered redirect
+URI without pre-escaping it. No secret or access token is needed for this step.
+
+```go
+state := rand.Text() // crypto/rand
+approvalURL, err := freeagent.AuthorizationURL(cfg, redirectURI, state)
+if err != nil {
+    return err
+}
+```
+
+Store `state` in the user's session before directing their browser to `approvalURL`.
+The helper makes no HTTP request. In the callback, reject missing or mismatched
+state and consume the saved value once before exchanging the code.
+
 ### Exchange an authorization code
 
-Register an application and follow [FreeAgent’s OAuth flow](https://dev.freeagent.com/docs/oauth).
-Your application handles browser authorization and the callback. Use the same
-redirect URI and API environment for the exchange. The following helper assumes
+Use the same redirect URI and API environment for the exchange. The following helper assumes
 `cfg` contains the client ID, secret and a non-nil token store.
 
 ```go
@@ -143,7 +159,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [accounting](accounting/) | Balance sheets and trial balances, including opening balances; profit and loss summaries |
 | [accountlocks](accountlocks/) | List account locks and permitted dates; set or remove the user lock (Full Access required) |
 | [attachments](attachments/) | Retrieve metadata, download files up to 20 MiB and delete attachments |
-| [bank](bank/) | List and retrieve accounts; list, retrieve and delete transactions; manage explanations and their attachments |
+| [bank](bank/) | List and retrieve accounts; upload statements; list, retrieve and delete transactions; manage explanations and their attachments |
 | [bankfeeds](bankfeeds/) | List bank feeds or retrieve one by feed ID, including connection status and authentication expiry when available |
 | [bills](bills/) | List, retrieve, create, update and delete supplier bills, including line items |
 | [capitalassets](capitalassets/) | List and retrieve assets with optional history; list, retrieve, create, rename and delete asset types |
@@ -158,12 +174,12 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [invoices](invoices/) | Manage invoices, line items, status and default text; send email, collect Direct Debits, convert to credit notes, download PDFs and retrieve timelines and recurring templates. |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
-| [projects](projects/) | List projects by status, retrieve details and delete projects |
+| [projects](projects/) | List projects by status, retrieve details, create, update and delete projects |
 | [properties](properties/) | List, retrieve, create, update and delete properties for unincorporated landlords |
-| [tasks](tasks/) | List tasks with an optional project filter; retrieve and delete tasks by ID |
+| [tasks](tasks/) | List tasks across projects or by project, create tasks under a project, and retrieve, update or delete tasks by ID |
 | [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
-| [timeslips](timeslips/) | List, retrieve, create, update and delete time entries |
-| [users](users/) | List, retrieve and delete users; identify the authenticated user |
+| [timeslips](timeslips/) | List, retrieve, create, update and delete time entries; start and stop timers |
+| [users](users/) | List, retrieve, create, update and delete users; retrieve and update the authenticated profile |
 
 ### Deleting resources
 
@@ -174,6 +190,25 @@ reference. For `categories.Delete`, pass the nominal code instead.
 Use `bank.DeleteTransactionExplanationAttachment` for one file and
 `bank.DeleteAllTransactionExplanationAttachments` for every file on that
 explanation. Neither deletes the explanation itself.
+
+### Bank statements
+
+Use a numeric bank account ID and either structured transactions or a file.
+For example, to submit a statement as JSON:
+
+```go
+err := bank.UploadStatement(ctx, client, "17", []bank.StatementTransaction{
+    {DatedOn: "2026-04-06", Description: "Supplies", Amount: "-42.50"},
+})
+```
+
+For a file, use `bank.UploadStatementFile(ctx, client, "17", "April.ofx", data)`
+with raw bytes, not base64. FreeAgent recommends OFX and also supports QIF and
+some CSV formats. The client buffers the multipart request for token refresh.
+
+**Success confirms upload, not import.** Check `bank.ListTransactions` or the
+FreeAgent app before retrying. Send each day's transactions together because
+FreeAgent deduplicates against existing rows by date, amount and description.
 
 ### Categories
 
@@ -281,6 +316,62 @@ To change a payment's recorded status, pass its `DueOn` date (YYYY-MM-DD) to
 Use `payroll.MarkAsUnpaid` to reverse the status. Both calls change records and
 return the updated tax year.
 
+### Projects
+
+Use a contact resource URL when creating a project and the project's numeric ID
+when updating it. `projects.List` takes a lowercase view such as `"active"`;
+`Create` and `Update` use status constants such as `projects.StatusActive`.
+
+```go
+project, err := projects.Create(ctx, client, projects.CreateOptions{
+    Name:        "Consulting",
+    ContactURL:  client.ResourceURL("/contacts/23"),
+    Status:      projects.StatusActive,
+    Currency:    "GBP",
+    BudgetUnits: projects.BudgetHours,
+})
+if err != nil {
+    return err
+}
+id, err := project.ID()
+if err != nil {
+    return err
+}
+return projects.Update(ctx, client, id, projects.UpdateOptions{
+    Budget: new(json.Number("40")),
+})
+```
+
+Import `encoding/json` for `json.Number`. Nil update fields are unchanged.
+Use `new("")` to clear `StartsOn` or `EndsOn`, or `new(false)` to turn off a flag.
+
+### Tasks
+
+`tasks.Create` takes a numeric **project ID**. The SDK builds the project URL
+using the client's configured API base. Only the task name is required.
+
+```go
+task, err := tasks.Create(ctx, client, "17", tasks.CreateOptions{Name: "Planning"})
+if err != nil {
+    return err
+}
+taskID, err := task.ID()
+if err != nil {
+    return err
+}
+return tasks.Update(ctx, client, taskID, tasks.UpdateOptions{IsBillable: new(false)})
+```
+
+`tasks.Update` takes a **task ID** and leaves nil fields unchanged. Billing rates
+and periods are only available with Contacts & Projects permission.
+
+### Timeslip timers
+
+Call `timeslips.StartTimer(ctx, client, "42")` to start timing an existing
+entry. When work finishes, call `timeslips.StopTimer(ctx, client, "42")`.
+Both calls take the **timeslip ID**, not the task ID, and return the updated
+`timeslips.Timeslip` and an error. Stopping the timer keeps the entry.
+
 ### Credit notes
 
 Use `creditnotes.Create` with a contact URL and a date. Zero payment terms mean
@@ -328,6 +419,23 @@ or `"inactive"` to filter by status. The SDK handles pagination automatically.
 Use `invoices.GetRecurring(ctx, client, "7")` with the **template ID**, not the
 ID of a generated invoice. The result includes invoice fields such as `Reference`
 alongside `Frequency`, `RecurringStatus`, `NextRecursOn` and `RecurringEndDate`.
+
+### Users
+
+`users.Create` requires `Email`, `FirstName`, `LastName`, `Role` and
+`OpeningMileage` (use `"0"` if none). Set `SendInvitation: new(true)` to
+request a password setup email. FreeAgent determines which roles are available
+for the company.
+
+Use `users.Update` with a numeric user ID, or `users.UpdateCurrent` to edit
+the authenticated profile directly:
+
+```go
+return users.UpdateCurrent(ctx, client, users.UpdateOptions{FirstName: new("Jo")})
+```
+
+Nil fields are unchanged. In particular, `PermissionLevel: new(0)` requests
+**no access**; leave it nil to preserve the existing permission level.
 
 ### VAT status
 

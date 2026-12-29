@@ -56,6 +56,41 @@ type Transaction struct {
 	UpdatedAt         string                   `json:"updated_at"`
 }
 
+// StatementTransaction is one row of a statement import. DatedOn (YYYY-MM-DD)
+// is required. Amount defaults to zero in the company's native currency.
+// FITID is the bank's unique transaction identifier, not a FreeAgent ID.
+type StatementTransaction struct {
+	DatedOn         string          `json:"dated_on"`
+	Description     string          `json:"description,omitempty"`
+	Amount          json.Number     `json:"amount,omitempty"`
+	FITID           string          `json:"fitid,omitempty"`
+	TransactionType TransactionType `json:"transaction_type,omitempty"`
+}
+
+// TransactionType classifies an imported transaction. FreeAgent may override
+// the sign of Amount based on this type. Omit it for OTHER (signed amount).
+type TransactionType string
+
+const (
+	TransactionCredit           TransactionType = "CREDIT"
+	TransactionDebit            TransactionType = "DEBIT"
+	TransactionInterest         TransactionType = "INT"
+	TransactionDividend         TransactionType = "DIV"
+	TransactionFee              TransactionType = "FEE"
+	TransactionServiceCharge    TransactionType = "SRVCHG"
+	TransactionDeposit          TransactionType = "DEP"
+	TransactionATM              TransactionType = "ATM"
+	TransactionPointOfSale      TransactionType = "POS"
+	TransactionTransfer         TransactionType = "XFER"
+	TransactionCheque           TransactionType = "CHECK"
+	TransactionPayment          TransactionType = "PAYMENT"
+	TransactionCash             TransactionType = "CASH"
+	TransactionDirectDeposit    TransactionType = "DIRECTDEP"
+	TransactionDirectDebit      TransactionType = "DIRECTDEBIT"
+	TransactionRecurringPayment TransactionType = "REPEATPMT"
+	TransactionOther            TransactionType = "OTHER"
+)
+
 // ListTransactionsOptions selects a bank account and optional transaction filters.
 type ListTransactionsOptions struct {
 	// AccountID is the required internal bank account ID, not its URL or account number.
