@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **37 of 48 (77.1%)** — 37 complete, 0 partial |
-| In-scope endpoints supported | **174 of 211 (82.5%)** |
+| API areas with dedicated support | **38 of 48 (79.2%)** — 38 complete, 0 partial |
+| In-scope endpoints supported | **176 of 211 (83.4%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,10 +15,10 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 37 areas with every in-scope endpoint supported
+- [Completed](#completed): 38 areas with every in-scope endpoint supported
 - [Partially completed](#partially-completed): 0 areas
 - [Out of scope](#out-of-scope): 8 endpoints
-- [Not done](#not-done): 11 areas, with 37 endpoints outstanding
+- [Not done](#not-done): 10 areas, with 35 endpoints outstanding
 
 Expand an area to see its endpoints. Paths are relative to `/v2`. SDK resource
 operations take a `context.Context` followed by a `*freeagent.Client`. Completed
@@ -356,6 +356,18 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Hire Purchases</strong> (2/2)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/hire_purchases)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /hire_purchases` | `hirepurchases.List` | Lists all hire purchases with automatic pagination. |
+| `GET /hire_purchases/:id` | `hirepurchases.Get` | Fetches a hire purchase by ID, including its bill and liability category URLs. |
+
+</details>
+
+<details>
 <summary><strong>Income Tax Returns</strong> (6/6)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/income_tax_returns)
@@ -606,18 +618,6 @@ No partially completed areas.
 
 </details>
 
-
-<details>
-<summary><strong>Hire Purchases</strong> (0/2)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/hire_purchases)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /hire_purchases` | List all hire purchases |
-| `GET /hire_purchases/:id` | Get a single hire purchase |
-
-</details>
 
 <details>
 <summary><strong>MTD Income Tax Returns</strong> (0/7)</summary>
