@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **35 of 48 (72.9%)** — 32 complete, 3 partial |
-| In-scope endpoints supported | **164 of 211 (77.7%)** |
+| API areas with dedicated support | **35 of 48 (72.9%)** — 33 complete, 2 partial |
+| In-scope endpoints supported | **167 of 211 (79.1%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,8 +15,8 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 32 areas with every in-scope endpoint supported
-- [Partially completed](#partially-completed): 3 areas, with 5 endpoints outstanding
+- [Completed](#completed): 33 areas with every in-scope endpoint supported
+- [Partially completed](#partially-completed): 2 areas, with 2 endpoints outstanding
 - [Out of scope](#out-of-scope): 8 endpoints
 - [Not done](#not-done): 13 areas, with 42 endpoints outstanding
 
@@ -488,6 +488,23 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Users</strong> (7/7)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/users)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /users` | `users.List` | Lists users in the default view. |
+| `GET /users/:id` | `users.Get` | Fetches one user by internal numeric ID. |
+| `GET /users/me` | `users.GetCurrent` | Fetches the authenticated user's profile. |
+| `POST /users` | `users.Create` | Creates a user with optional invitation and access settings. |
+| `PUT /users/:id` | `users.Update` | Updates selected fields by numeric user ID. |
+| `PUT /users/me` | `users.UpdateCurrent` | Updates the authenticated profile without an ID lookup. |
+| `DELETE /users/:id` | `users.Delete` | Deletes a user by internal ID. |
+
+</details>
+
+<details>
 <summary><strong>VAT Returns</strong> (6/6)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/vat_returns)
@@ -543,30 +560,6 @@ individual limitations.
 | Endpoint | Operation |
 | --- | --- |
 | `GET /approve_app` | Open the browser authorization page (handled by the application) |
-
-</details>
-
-<details>
-<summary><strong>Users</strong> (4/7)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/users)
-
-**Supported**
-
-| Endpoint | Go SDK | Notes |
-| --- | --- | --- |
-| `GET /users` | `users.List` | Lists users in the default view. |
-| `GET /users/:id` | `users.Get` | Fetches one user by internal numeric ID. |
-| `GET /users/me` | `users.GetCurrent` | Fetches the authenticated user's profile. |
-| `DELETE /users/:id` | `users.Delete` | Deletes a user by internal ID. |
-
-**Outstanding**
-
-| Endpoint | Operation |
-| --- | --- |
-| `POST /users` | Create a user |
-| `PUT /users/:id` | Update a user |
-| `PUT /users/me` | Update personal profile |
 
 </details>
 

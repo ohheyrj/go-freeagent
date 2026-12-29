@@ -163,7 +163,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [tasks](tasks/) | List tasks across projects or by project, create tasks under a project, and retrieve, update or delete tasks by ID |
 | [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
 | [timeslips](timeslips/) | List, retrieve, create, update and delete time entries; start and stop timers |
-| [users](users/) | List, retrieve and delete users; identify the authenticated user |
+| [users](users/) | List, retrieve, create, update and delete users; retrieve and update the authenticated profile |
 
 ### Deleting resources
 
@@ -384,6 +384,23 @@ or `"inactive"` to filter by status. The SDK handles pagination automatically.
 Use `invoices.GetRecurring(ctx, client, "7")` with the **template ID**, not the
 ID of a generated invoice. The result includes invoice fields such as `Reference`
 alongside `Frequency`, `RecurringStatus`, `NextRecursOn` and `RecurringEndDate`.
+
+### Users
+
+`users.Create` requires `Email`, `FirstName`, `LastName`, `Role` and
+`OpeningMileage` (use `"0"` if none). Set `SendInvitation: new(true)` to
+request a password setup email. FreeAgent determines which roles are available
+for the company.
+
+Use `users.Update` with a numeric user ID, or `users.UpdateCurrent` to edit
+the authenticated profile directly:
+
+```go
+return users.UpdateCurrent(ctx, client, users.UpdateOptions{FirstName: new("Jo")})
+```
+
+Nil fields are unchanged. In particular, `PermissionLevel: new(0)` requests
+**no access**; leave it nil to preserve the existing permission level.
 
 ### VAT status
 

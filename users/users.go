@@ -3,8 +3,10 @@ package users
 import (
 	"context"
 	"fmt"
+	"net/http"
 
 	"github.com/ohheyrj/go-freeagent"
+	"github.com/ohheyrj/go-freeagent/internal/create"
 	"github.com/ohheyrj/go-freeagent/internal/endpoint"
 	"github.com/ohheyrj/go-freeagent/internal/resource"
 	"github.com/ohheyrj/go-freeagent/internal/response"
@@ -49,7 +51,43 @@ func CurrentID(ctx context.Context, c *freeagent.Client) (string, error) {
 	return user.ID()
 }
 
-// Delete removes an user by its internal numeric ID.
+// Create returns the saved user, or just the user URL for a Location-only response.
+func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (User, error) {
+	if err := validateCreate(opts); err != nil {
+		return User{}, err
+	}
+	payload := map[string]CreateOptions{"user": opts}
+	return create.Post[User](ctx, c, endpoint.Users, "user", payload)
+}
+
+// Update changes selected fields of a user by internal numeric ID.
+func Update(ctx context.Context, c *freeagent.Client, userID string, opts UpdateOptions) error {
+	if err := validate.ID("user", userID); err != nil {
+		return err
+	}
+	return update(ctx, c, endpoint.Users+"/"+userID, opts)
+}
+
+// UpdateCurrent changes the authenticated user's profile without looking up their ID.
+func UpdateCurrent(ctx context.Context, c *freeagent.Client, opts UpdateOptions) error {
+	return update(ctx, c, endpoint.Users+"/me", opts)
+}
+
+func update(ctx context.Context, c *freeagent.Client, path string, opts UpdateOptions) error {
+	if opts == (UpdateOptions{}) {
+		return fmt.Errorf("at least one user field must be provided")
+	}
+	if err := validateFields(opts); err != nil {
+		return err
+	}
+	payload := map[string]UpdateOptions{"user": opts}
+	if err := c.APIRequest(ctx, http.MethodPut, path, payload, nil); err != nil {
+		return fmt.Errorf("update user: %w", err)
+	}
+	return nil
+}
+
+// Delete removes a user by internal numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, userID string) error {
 	return resource.Delete(ctx, c, "user", endpoint.Users, userID)
 }
