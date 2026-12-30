@@ -193,6 +193,17 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [transactions](transactions/) | List accounting transactions by date and nominal code, or retrieve one by ID |
 | [users](users/) | List, retrieve, create, update and delete users; retrieve and update the authenticated profile |
 
+### Updating financial fields
+
+For `*json.Number` update fields, use `nil` to leave a value unchanged or
+`new(json.Number("0"))` to set it to zero. The SDK rejects empty or malformed
+numbers before sending the request. In particular, `new(json.Number)` is an
+empty number, not an explicit zero.
+
+To delete an invoice or credit note line, supply only its `ID` and `Destroy: 1`.
+New invoice lines added during an update follow the same rules as on creation.
+Existing lines can still be edited without resending unchanged fields.
+
 ### Deleting resources
 
 Delete functions send the request without prompting. Confirm the target in your

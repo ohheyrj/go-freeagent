@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 var paymentReference = regexp.MustCompile(`^[A-Za-z0-9 ]{1,18}$`)
@@ -124,10 +126,22 @@ func validateUpdate(opts UpdateOptions) error {
 	if err := validateFields(opts); err != nil {
 		return err
 	}
+	if err := validate.OptionalDecimal("bill exchange_rate", opts.ExchangeRate); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("bill rebill_factor", opts.RebillFactor); err != nil {
+		return err
+	}
 	if len(opts.BillItems) > 40 {
 		return fmt.Errorf("a bill update accepts at most 40 bill items")
 	}
 	for i, item := range opts.BillItems {
+		if err := validate.OptionalDecimal("sales_tax_rate", item.SalesTaxRate); err != nil {
+			return fmt.Errorf("bill item %d: %w", i+1, err)
+		}
+		if err := validate.OptionalDecimal("second_sales_tax_rate", item.SecondSalesTaxRate); err != nil {
+			return fmt.Errorf("bill item %d: %w", i+1, err)
+		}
 		if item.URL == "" {
 			if item.Destroy != 0 {
 				return fmt.Errorf("bill item %d: deletion requires a URL", i+1)

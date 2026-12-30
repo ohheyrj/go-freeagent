@@ -291,6 +291,7 @@ func TestUpdateErrors(t *testing.T) {
 		{"ec_status", UpdateOptions{ECStatus: new("EU")}},
 		{"Reverse Charge", UpdateOptions{ECStatus: new("Reverse Charge"), DatedOn: new("2020-12-31")}},
 		{"discount_percent", UpdateOptions{DiscountPercent: new(json.Number(""))}},
+		{"discount_percent", UpdateOptions{DiscountPercent: new(json.Number("01"))}},
 	} {
 		checkError(t, Update(t.Context(), testutil.NoRequests(t), "42", tc.opts), tc.want)
 	}

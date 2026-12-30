@@ -27,7 +27,16 @@ func validateUpdate(opts UpdateOptions) error {
 	if opts == (UpdateOptions{}) {
 		return fmt.Errorf("at least one project field must be provided")
 	}
-	return validateFields(opts)
+	if err := validateFields(opts); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("budget", opts.Budget); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("hours_per_day", opts.HoursPerDay); err != nil {
+		return err
+	}
+	return validate.OptionalDecimal("normal_billing_rate", opts.NormalBillingRate)
 }
 
 func validateFields(opts UpdateOptions) error {

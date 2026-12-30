@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 var taxReference = regexp.MustCompile(`^[0-9]{10}$`)
@@ -33,8 +35,8 @@ func validateFields(opts UpdateOptions) error {
 			return fmt.Errorf("invalid user role %q", *opts.Role)
 		}
 	}
-	if opts.OpeningMileage != nil && *opts.OpeningMileage == "" {
-		return fmt.Errorf("user opening_mileage cannot be blank")
+	if err := validate.OptionalDecimal("opening_mileage", opts.OpeningMileage); err != nil {
+		return err
 	}
 	if level := opts.PermissionLevel; level != nil && (*level < 0 || *level > 8) {
 		return fmt.Errorf("user permission_level must be between 0 and 8")

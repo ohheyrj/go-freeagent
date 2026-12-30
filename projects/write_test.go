@@ -115,4 +115,13 @@ func TestInvalidWrites(t *testing.T) {
 	if err := Update(t.Context(), c, "17", UpdateOptions{}); err == nil {
 		t.Error("accepted empty update")
 	}
+	for field, opts := range map[string]UpdateOptions{
+		"budget":              {Budget: new(json.Number(""))},
+		"hours_per_day":       {HoursPerDay: new(json.Number(""))},
+		"normal_billing_rate": {NormalBillingRate: new(json.Number(""))},
+	} {
+		if err := Update(t.Context(), c, "17", opts); err == nil {
+			t.Errorf("accepted empty %s", field)
+		}
+	}
 }

@@ -61,6 +61,22 @@ func TestInvalidUpdateDoesNotSend(t *testing.T) {
 	}
 }
 
+func TestUpdateDecimals(t *testing.T) {
+	const url = freeagent.DefaultBaseURL + "/bill_items/1"
+	for _, n := range []json.Number{"", "01", "0"} {
+		for name, opts := range map[string]UpdateOptions{
+			"exchange_rate":                       {ExchangeRate: &n},
+			"rebill_factor":                       {RebillFactor: &n},
+			"new item sales_tax_rate":             {BillItems: []UpdateBillItemOptions{{Category: new("category"), TotalValue: new("10"), SalesTaxRate: &n}}},
+			"existing item second_sales_tax_rate": {BillItems: []UpdateBillItemOptions{{URL: url, SecondSalesTaxRate: &n}}},
+		} {
+			if err := validateUpdate(opts); (err == nil) != (n == "0") {
+				t.Errorf("%s = %q: unexpected validation result: %v", name, n, err)
+			}
+		}
+	}
+}
+
 func TestUpdatePreservesAPIError(t *testing.T) {
 	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(r *http.Request) (*http.Response, error) {
 		defer r.Body.Close()

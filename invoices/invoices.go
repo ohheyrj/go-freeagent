@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
-
 	"strings"
 	"time"
 
@@ -65,20 +64,48 @@ func validateCreate(opts CreateOptions) error {
 		return fmt.Errorf("invoice payment terms must be zero or greater")
 	}
 	for i, item := range opts.InvoiceItems {
-		if strings.TrimSpace(item.Description) == "" {
-			return fmt.Errorf("invoice item %d: description is required", i+1)
+		if err := validateInvoiceItem(InvoiceItemUpdate{Description: &item.Description, ItemType: &item.ItemType, StockItemURL: &item.StockItemURL, Price: &item.Price}); err != nil {
+			return fmt.Errorf("invoice item %d: %w", i+1, err)
 		}
-		if item.ItemType == "Stock" && strings.TrimSpace(item.StockItemURL) == "" {
-			return fmt.Errorf("invoice item %d: stock_item is required for Stock", i+1)
-		}
-		switch item.ItemType {
+	}
+	return nil
+}
+
+func validateInvoiceItem(item InvoiceItemUpdate) error {
+	if item.ID < 0 || (item.Destroy != 0 && (item.Destroy != 1 || item.ID == 0)) {
+		return fmt.Errorf("invalid id or _destroy flag")
+	}
+	if item.Destroy == 1 && item != (InvoiceItemUpdate{ID: item.ID, Destroy: 1}) {
+		return fmt.Errorf("cannot edit and delete the same line")
+	}
+	if err := validate.OptionalDecimal("position", item.Position); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("sales_tax_rate", item.SalesTaxRate); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("second_sales_tax_rate", item.SecondSalesTaxRate); err != nil {
+		return err
+	}
+	if (item.ID == 0 && item.Description == nil) || (item.Description != nil && strings.TrimSpace(*item.Description) == "") {
+		return fmt.Errorf("description is required")
+	}
+	if item.ID != 0 {
+		return nil
+	}
+	if item.ItemType != nil {
+		switch *item.ItemType {
 		case "Hours", "Days", "Weeks", "Months", "Years", "Comment":
 			// Time-based lines can use project rates; comments have no price.
-		default:
-			if strings.TrimSpace(item.Price) == "" {
-				return fmt.Errorf("invoice item %d: price is required", i+1)
+			return nil
+		case "Stock":
+			if item.StockItemURL == nil || strings.TrimSpace(*item.StockItemURL) == "" {
+				return fmt.Errorf("stock_item is required for Stock")
 			}
 		}
+	}
+	if item.Price == nil || strings.TrimSpace(*item.Price) == "" {
+		return fmt.Errorf("price is required")
 	}
 	return nil
 }
@@ -136,14 +163,15 @@ func validateUpdate(opts UpdateOptions) error {
 	if opts.PaymentTermsInDays != nil && *opts.PaymentTermsInDays < 0 {
 		return fmt.Errorf("invoice payment terms must be zero or greater")
 	}
+	if err := validate.OptionalDecimal("discount_percent", opts.DiscountPercent); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("exchange_rate", opts.ExchangeRate); err != nil {
+		return err
+	}
 	for i, item := range opts.InvoiceItems {
-		if item.ID < 0 || (item.Destroy != 0 && (item.Destroy != 1 || item.ID == 0)) {
-			return fmt.Errorf("invoice item %d: invalid id or _destroy flag", i+1)
-		}
-		if item.ID == 0 || item.Description != nil {
-			if item.Description == nil || strings.TrimSpace(*item.Description) == "" {
-				return fmt.Errorf("invoice item %d: description is required", i+1)
-			}
+		if err := validateInvoiceItem(item); err != nil {
+			return fmt.Errorf("invoice item %d: %w", i+1, err)
 		}
 	}
 	return nil
