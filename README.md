@@ -179,9 +179,12 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
 | [projects](projects/) | List projects by status, retrieve details, create, update and delete projects |
 | [properties](properties/) | List, retrieve, create, update and delete properties for unincorporated landlords |
+| [stockitems](stockitems/) | List stock items by date or description and retrieve quantities and balances by ID |
 | [tasks](tasks/) | List tasks across projects or by project, create tasks under a project, and retrieve, update or delete tasks by ID |
 | [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
 | [timeslips](timeslips/) | List, retrieve, create, update and delete time entries; start and stop timers |
+| [trackinggroups](trackinggroups/) | List tracking groups and labels, optionally including hidden entries, or retrieve a group by ID |
+| [transactions](transactions/) | List accounting transactions by date and nominal code, or retrieve one by ID |
 | [users](users/) | List, retrieve, create, update and delete users; retrieve and update the authenticated profile |
 
 ### Deleting resources
@@ -381,6 +384,14 @@ return projects.Update(ctx, client, id, projects.UpdateOptions{
 Import `encoding/json` for `json.Number`. Nil update fields are unchanged.
 Use `new("")` to clear `StartsOn` or `EndsOn`, or `new(false)` to turn off a flag.
 
+### Stock items
+
+Use `stockitems.List(ctx, client, stockitems.ListOptions{Sort: "-updated_at"})`
+for recently updated items first. Sort by `created_at` (default), `updated_at`
+or `description`, with a leading `-` for descending order. `stockitems.Get`
+takes a numeric stock item ID. Quantities and opening balances use `json.Number`
+because FreeAgent can return decimal strings such as `"10.0"`.
+
 ### Tasks
 
 `tasks.Create` takes a numeric **project ID**. The SDK builds the project URL
@@ -455,6 +466,41 @@ or `"inactive"` to filter by status. The SDK handles pagination automatically.
 Use `invoices.GetRecurring(ctx, client, "7")` with the **template ID**, not the
 ID of a generated invoice. The result includes invoice fields such as `Reference`
 alongside `Frequency`, `RecurringStatus`, `NextRecursOn` and `RecurringEndDate`.
+
+### Tracking groups
+
+`trackinggroups.List(ctx, client, trackinggroups.ListOptions{})` excludes hidden
+groups and labels. To include both and put groups with the most labels first:
+
+```go
+groups, err := trackinggroups.List(ctx, client, trackinggroups.ListOptions{
+    IncludeHidden: true,
+    OrderBy:       "labels_count",
+    ReverseOrder:  true,
+})
+```
+
+Labels stay in creation order. `trackinggroups.Get(ctx, client, "42")` returns
+all labels, even when the group or individual labels are hidden.
+
+### Accounting transactions
+
+Use `transactions.List` for accounting entries across categories, or
+`bank.ListTransactions` for transactions on a particular bank account.
+Without dates, FreeAgent returns entries from the start of the current
+accounting period through today.
+
+```go
+entries, err := transactions.List(ctx, client, transactions.ListOptions{
+    FromDate:    "2025-01-01",
+    ToDate:      "2025-03-31",
+    NominalCode: "750-1",
+})
+```
+
+`transactions.Get` takes the accounting transaction ID, not the source item ID.
+Credits have negative `DebitValue` amounts. Check that `ForeignCurrencyData`
+is non-nil and its `CurrencyCode` is non-empty before using the foreign amount.
 
 ### Users
 
