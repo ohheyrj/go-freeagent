@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **38 of 48 (79.2%)** — 38 complete, 0 partial |
-| In-scope endpoints supported | **176 of 211 (83.4%)** |
+| API areas with dedicated support | **41 of 48 (85.4%)** — 41 complete, 0 partial |
+| In-scope endpoints supported | **182 of 211 (86.3%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,10 +15,10 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 38 areas with every in-scope endpoint supported
+- [Completed](#completed): 41 areas with every in-scope endpoint supported
 - [Partially completed](#partially-completed): 0 areas
 - [Out of scope](#out-of-scope): 8 endpoints
-- [Not done](#not-done): 10 areas, with 35 endpoints outstanding
+- [Not done](#not-done): 7 areas, with 29 endpoints outstanding
 
 Expand an area to see its endpoints. Paths are relative to `/v2`. SDK resource
 operations take a `context.Context` followed by a `*freeagent.Client`. Completed
@@ -508,6 +508,18 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Stock Items</strong> (2/2)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/stock_items)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /stock_items` | `stockitems.List` | Lists stock items with optional sorting. |
+| `GET /stock_items/:id` | `stockitems.Get` | Fetches a stock item by numeric ID. |
+
+</details>
+
+<details>
 <summary><strong>Tasks</strong> (5/5)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/tasks)
@@ -536,6 +548,30 @@ individual limitations.
 | `DELETE /timeslips/:id` | `timeslips.Delete` | Deletes a time entry. |
 | `POST /timeslips/:id/timer` | `timeslips.StartTimer` | Starts the timer and returns the updated time entry. |
 | `DELETE /timeslips/:id/timer` | `timeslips.StopTimer` | Stops the timer and returns the updated time entry. |
+
+</details>
+
+<details>
+<summary><strong>Tracking Groups</strong> (2/2)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/tracking_groups)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /tracking_groups` | `trackinggroups.List` | Lists groups and labels with ordering and visibility options. |
+| `GET /tracking_groups/:id` | `trackinggroups.Get` | Fetches a group by numeric ID, including hidden labels. |
+
+</details>
+
+<details>
+<summary><strong>Transactions</strong> (2/2)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/transactions)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /accounting/transactions` | `transactions.List` | Paginates accounting entries with optional date and nominal code filters. |
+| `GET /accounting/transactions/:id` | `transactions.Get` | Fetches an accounting entry by numeric ID, including foreign currency data when available. |
 
 </details>
 
@@ -700,42 +736,6 @@ No partially completed areas.
 | `POST /sales_tax_periods` | Create a sales tax period |
 | `PUT /sales_tax_periods/:id` | Update a sales tax period |
 | `DELETE /sales_tax_periods/:id` | Delete a sales tax period |
-
-</details>
-
-<details>
-<summary><strong>Stock Items</strong> (0/2)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/stock_items)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /stock_items` | List all Stock Items |
-| `GET /stock_items/:id` | Get a single Stock Item |
-
-</details>
-
-<details>
-<summary><strong>Tracking Groups</strong> (0/2)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/tracking_groups)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /tracking_groups` | List all Tracking Groups |
-| `GET /tracking_groups/:id` | Get a single Tracking Group |
-
-</details>
-
-<details>
-<summary><strong>Transactions</strong> (0/2)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/transactions)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /accounting/transactions` | List all transactions |
-| `GET /accounting/transactions/:id` | Get a single transaction |
 
 </details>
 
