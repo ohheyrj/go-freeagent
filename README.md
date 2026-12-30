@@ -168,6 +168,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [cis](cis/) | List Construction Industry Scheme bands; retrieve and update contractor and subcontractor settings |
 | [company](company/) | Company details, business categories and tax timeline |
 | [contacts](contacts/) | List contacts by view, retrieve, create, update and delete contacts |
+| [creditnotereconciliations](creditnotereconciliations/) | List, retrieve, create, update and delete reconciliations between credit notes and invoices |
 | [creditnotes](creditnotes/) | List, retrieve, create, update and delete credit notes, manage line items, download PDFs, send email and change status |
 | [emailaddresses](emailaddresses/) | List verified sender email addresses, including display names |
 | [estimates](estimates/) | List, retrieve, create, update, duplicate, email and delete estimates; manage items, status, PDFs and default additional text; convert to invoices |
@@ -176,14 +177,17 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [hirepurchases](hirepurchases/) | List and retrieve hire purchases, including bill and liability category URLs |
 | [invoices](invoices/) | Manage invoices, line items, status and default text; send email, collect Direct Debits, convert to credit notes, download PDFs and retrieve timelines and recurring templates. |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
+| [notes](notes/) | List and create notes for contacts or projects; retrieve, update and delete notes by ID |
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
 | [payrollprofiles](payrollprofiles/) | List UK payroll profiles by tax year, optionally filtered by user |
+| [pricelistitems](pricelistitems/) | List, retrieve, create, update and delete price list items |
 | [projects](projects/) | List projects by status, retrieve details, create, update and delete projects |
 | [properties](properties/) | List, retrieve, create, update and delete properties for unincorporated landlords |
 | [salestax](salestax/) | Look up EC VAT MOSS rates by country and transaction date |
+| [salestaxperiods](salestaxperiods/) | List, retrieve, create, update and delete sales tax periods for US and Universal companies |
 | [stockitems](stockitems/) | List stock items by date or description and retrieve quantities and balances by ID |
 | [tasks](tasks/) | List tasks across projects or by project, create tasks under a project, and retrieve, update or delete tasks by ID |
-| [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
+| [tax](tax/) | Retrieve Corporation Tax, VAT, Self Assessment and MTD income tax returns and record their filing and payment status |
 | [timeslips](timeslips/) | List, retrieve, create, update and delete time entries; start and stop timers |
 | [trackinggroups](trackinggroups/) | List tracking groups and labels, optionally including hidden entries, or retrieve a group by ID |
 | [transactions](transactions/) | List accounting transactions by date and nominal code, or retrieve one by ID |
@@ -345,6 +349,15 @@ remove a line. FreeAgent checks the resulting balance.
 `journalsets.GetOpeningBalances(ctx, client)` returns opening entries and the
 read-only bank account and stock item balances.
 
+### Contact and project notes
+
+Pass exactly one numeric parent ID to `notes.List` or `notes.Create`. Use the
+note's own ID for `notes.Get`, `notes.Update` and `notes.Delete`.
+
+```go
+entries, err := notes.List(ctx, client, notes.Parent{ProjectID: "42"})
+```
+
 ### UK payroll
 
 Payroll requires a UK company and Tax and Limited Accounting access. Use the
@@ -371,6 +384,11 @@ profiles, err := payrollprofiles.List(ctx, client, payrollprofiles.ListOptions{
 
 Omit `UserID` to list all profiles for the year. The SDK builds the user URL
 from the configured API base. Each returned `Profile.UserURL` is a full URL.
+
+### Price list items
+
+Use `pricelistitems.List(ctx, client, pricelistitems.ListOptions{Sort: "code"})`
+to sort by code. Supply quantities and prices as decimal strings when writing items.
 
 ### Projects
 
@@ -409,6 +427,10 @@ EC VAT MOSS rates. Each rate includes a `Band` and a `Percentage` (`json.Number`
 ```go
 rates, err := salestax.List(ctx, client, "Austria", "2017-01-01")
 ```
+
+For US and Universal companies, `salestaxperiods.List(ctx, client)` retrieves
+registration periods rather than EC VAT MOSS rates. FreeAgent enforces locks on
+changes to existing periods.
 
 ### Stock items
 
@@ -465,6 +487,12 @@ Nil fields are unchanged. A `CreditNoteItemUpdate` without an ID adds a line;
 supply a line ID to edit it, or set `Destroy: 1` with that ID to remove it.
 `creditnotes.SetStatus` accepts `MarkAsSent` and `MarkAsDraft` and does not
 send email. Use `creditnotes.SendEmail` for delivery, with raw attachment bytes.
+
+### Credit note reconciliations
+
+Use `creditnotereconciliations.List(ctx, client, creditnotereconciliations.ListOptions{})`
+to list reconciliations. `FromDate` and `ToDate` accept `YYYY-MM-DD` dates.
+Use the reconciliation ID, not the invoice or credit note ID, to update or delete it.
 
 ### Invoice updates and email
 
@@ -572,6 +600,21 @@ updated, err := tax.SetSelfAssessmentPaymentStatus(ctx, client, userID,
 Use `tax.MarkAsUnfiled` or `tax.MarkAsUnpaid` to reverse the corresponding status.
 Both operations return the updated record. They do not submit a return to HMRC
 or move money.
+
+### Making Tax Digital (MTD) income tax
+
+`tax.ListIncomeTaxReturns` includes both Self Assessment and MTD summaries.
+For MTD only, use `tax.ListMTDIncomeTaxReturns`. Pass the numeric user ID and
+UK tax year end to retrieve a detailed return:
+
+```go
+ret, err := tax.GetMTDIncomeTaxReturn(ctx, client, "107", "2027-04-05")
+```
+
+`tax.SetMTDIncomeTaxPaymentStatus` takes the payment due date.
+`tax.SetMTDIncomeTaxQuarterlyUpdateStatus` requires Full Access: `tax.MarkAsFiled`
+marks quarters through the supplied quarter end, while `tax.MarkAsUnfiled` reverses
+manual marks from that quarter onwards. Neither function submits to HMRC or moves money.
 
 ### Combine resource packages
 

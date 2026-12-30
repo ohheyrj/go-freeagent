@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **43 of 48 (89.6%)** — 43 complete, 0 partial |
-| In-scope endpoints supported | **184 of 211 (87.2%)** |
+| API areas with dedicated support | **48 of 48 (100%)** — 48 complete, 0 partial |
+| In-scope endpoints supported | **211 of 211 (100%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,10 +15,10 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 43 areas with every in-scope endpoint supported
+- [Completed](#completed): 48 areas with every in-scope endpoint supported
 - [Partially completed](#partially-completed): 0 areas
 - [Out of scope](#out-of-scope): 8 endpoints
-- [Not done](#not-done): 5 areas, with 27 endpoints outstanding
+- [Not done](#not-done): 0 areas, with 0 endpoints outstanding
 
 Expand an area to see its endpoints. Paths are relative to `/v2`. SDK resource
 operations take a `context.Context` followed by a `*freeagent.Client`. Completed
@@ -267,6 +267,21 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Credit Note Reconciliations</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/credit_note_reconciliations)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /credit_note_reconciliations` | `creditnotereconciliations.List` | List all credit note reconciliations |
+| `GET /credit_note_reconciliations/:id` | `creditnotereconciliations.Get` | Get a single credit note reconciliation |
+| `POST /credit_note_reconciliations` | `creditnotereconciliations.Create` | Create a credit note reconciliation |
+| `PUT /credit_note_reconciliations/:id` | `creditnotereconciliations.Update` | Update a credit note reconciliation |
+| `DELETE /credit_note_reconciliations/:id` | `creditnotereconciliations.Delete` | Delete a credit note reconciliation |
+
+</details>
+
+<details>
 <summary><strong>Credit Notes</strong> (9/9)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/credit_notes)
@@ -428,6 +443,38 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>MTD Income Tax Returns</strong> (7/7)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/mtd_income_tax_returns)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /users/:user_id/income_tax` | `tax.ListIncomeTaxReturns` | List all Income Tax Returns for a User |
+| `GET /users/:user_id/income_tax/mtd` | `tax.ListMTDIncomeTaxReturns` | List MTD Income Tax Returns for a User |
+| `GET /users/:user_id/income_tax/mtd/:period_ends_on` | `tax.GetMTDIncomeTaxReturn` | Fetch details for an MTD Income Tax Return |
+| `PUT /users/:user_id/income_tax/mtd/:period_ends_on/payments/:payment_date/mark_as_paid` | `tax.SetMTDIncomeTaxPaymentStatus` | Mark an MTD Income Tax Payment as Paid |
+| `PUT /users/:user_id/income_tax/mtd/:period_ends_on/payments/:payment_date/mark_as_unpaid` | `tax.SetMTDIncomeTaxPaymentStatus` | Mark an MTD Income Tax Payment as Unpaid |
+| `PUT /users/:user_id/income_tax/mtd/:period_ends_on/submissions/update/:update_to_date/mark_as_filed` | `tax.SetMTDIncomeTaxQuarterlyUpdateStatus` | Mark MTD Income Tax Quarterly Updates as Filed |
+| `PUT /users/:user_id/income_tax/mtd/:period_ends_on/submissions/update/:update_from_date/mark_as_unfiled` | `tax.SetMTDIncomeTaxQuarterlyUpdateStatus` | Mark MTD Income Tax Quarterly Updates as Unfiled |
+
+</details>
+
+<details>
+<summary><strong>Notes</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/notes)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /notes` | `notes.List` | List all notes for a contact or project |
+| `GET /notes/:id` | `notes.Get` | Get a single note |
+| `POST /notes` | `notes.Create` | Create a note for a contact or project |
+| `PUT /notes/:id` | `notes.Update` | Update a note |
+| `DELETE /notes/:id` | `notes.Delete` | Delete a note |
+
+</details>
+
+<details>
 <summary><strong>OAuth</strong> (2/2)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/oauth)
@@ -462,6 +509,21 @@ individual limitations.
 | Endpoint | Go SDK | Notes |
 | --- | --- | --- |
 | `GET /payroll_profiles/:year` | `payrollprofiles.List` | Lists profiles by UK tax year ending year, optionally filtered by numeric user ID. |
+
+</details>
+
+<details>
+<summary><strong>Price List Items</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/price_list_items)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /price_list_items` | `pricelistitems.List` | List all price list items |
+| `GET /price_list_items/:id` | `pricelistitems.Get` | Get a single price list item |
+| `POST /price_list_items` | `pricelistitems.Create` | Create a price list item |
+| `PUT /price_list_items/:id` | `pricelistitems.Update` | Update a price list item |
+| `DELETE /price_list_item/:id` | `pricelistitems.Delete` | Delete a price list item (documented with a singular path) |
 
 </details>
 
@@ -526,6 +588,21 @@ individual limitations.
 | Endpoint | Go SDK | Notes |
 | --- | --- | --- |
 | `GET /ec_moss/sales_tax_rates` | `salestax.List` | Lists EC VAT MOSS rates by country and transaction date. |
+
+</details>
+
+<details>
+<summary><strong>Sales Tax Periods</strong> (5/5)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/sales_tax_periods)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /sales_tax_periods` | `salestaxperiods.List` | List all sales tax periods for a company |
+| `GET /sales_tax_periods/:id` | `salestaxperiods.Get` | Get a single sales tax period |
+| `POST /sales_tax_periods` | `salestaxperiods.Create` | Create a sales tax period |
+| `PUT /sales_tax_periods/:id` | `salestaxperiods.Update` | Update a sales tax period |
+| `DELETE /sales_tax_periods/:id` | `salestaxperiods.Delete` | Delete a sales tax period |
 
 </details>
 
@@ -661,96 +738,4 @@ No partially completed areas.
 
 ## Not done
 
-<details>
-<summary><strong>Credit Note Reconciliations</strong> (0/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/credit_note_reconciliations)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /credit_note_reconciliations` | List all credit note reconciliations |
-| `GET /credit_note_reconciliations/:id` | Get a single credit note reconciliation |
-| `POST /credit_note_reconciliations` | Create a credit note reconciliation |
-| `PUT /credit_note_reconciliations/:id` | Update a credit note reconciliation |
-| `DELETE /credit_note_reconciliations/:id` | Delete a credit note reconciliation |
-
-</details>
-
-
-<details>
-<summary><strong>MTD Income Tax Returns</strong> (0/7)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/mtd_income_tax_returns)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /users/:user_id/income_tax` | List all Income Tax Returns for a User |
-| `GET /users/:user_id/income_tax/mtd` | List MTD Income Tax Returns for a User |
-| `GET /users/:user_id/income_tax/mtd/:period_ends_on` | Fetch details for an MTD Income Tax Return |
-| `PUT /users/:user_id/income_tax/mtd/:period_ends_on/payments/:payment_date/mark_as_paid` | Mark an MTD Income Tax Payment as Paid |
-| `PUT /users/:user_id/income_tax/mtd/:period_ends_on/payments/:payment_date/mark_as_unpaid` | Mark an MTD Income Tax Payment as Unpaid |
-| `PUT /users/:user_id/income_tax/mtd/:period_ends_on/submissions/update/:update_to_date/mark_as_filed` | Mark MTD Income Tax Quarterly Updates as Filed |
-| `PUT /users/:user_id/income_tax/mtd/:period_ends_on/submissions/update/:update_from_date/mark_as_unfiled` | Mark MTD Income Tax Quarterly Updates as Unfiled |
-
-</details>
-
-<details>
-<summary><strong>Notes</strong> (0/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/notes)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /notes` | List all notes for a contact or project |
-| `GET /notes/:id` | Get a single note |
-| `POST /notes` | Create a note for a contact or project |
-| `PUT /notes/:id` | Update a note |
-| `DELETE /notes/:id` | Delete a note |
-
-</details>
-
-<details>
-<summary><strong>Price List Items</strong> (0/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/price_list_items)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /price_list_items` | List all price list items |
-| `GET /price_list_items/:id` | Get a single price list item |
-| `POST /price_list_items` | Create a price list item |
-| `PUT /price_list_items/:id` | Update a price list item |
-| `DELETE /price_list_item/:id` | Delete a price list item (documented with a singular path) |
-
-</details>
-
-
-<details>
-<summary><strong>Sales Tax Periods</strong> (0/5)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/sales_tax_periods)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /sales_tax_periods` | List all sales tax periods for a company |
-| `GET /sales_tax_periods/:id` | Get a single sales tax period |
-| `POST /sales_tax_periods` | Create a sales tax period |
-| `PUT /sales_tax_periods/:id` | Update a sales tax period |
-| `DELETE /sales_tax_periods/:id` | Delete a sales tax period |
-
-</details>
-
-## How endpoints are counted
-
-- Coverage excludes the Accountancy Practice API (5 endpoints) and bank
-  account creation, updates and deletion (3).
-  This leaves 48 of 49 areas and 211 of 219 documented endpoints in scope.
-- Count each HTTP method and path once per area. Query filters, payload variants
-  and multiple SDK helpers for the same endpoint do not add endpoints.
-- Count only dedicated SDK support. Generic `Client.APIRequest`, `Client.DoRequest`
-  and `Paginate` are excluded. These figures do not measure Go test coverage.
-- OAuth code exchange and refresh share `POST /token_endpoint`. The SDK builds
-  the `GET /approve_app` URL; the application handles browser navigation.
-- The Tasks documentation shows `DELETE /users/:id` under “Delete a task”.
-  The SDK uses `DELETE /tasks/:id` instead. This inferred path and the documented
-  singular `DELETE /bank_transaction/:id` have not been verified in a sandbox.
+No outstanding in-scope endpoints.
