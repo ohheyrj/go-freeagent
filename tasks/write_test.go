@@ -121,4 +121,7 @@ func TestInvalidWrites(t *testing.T) {
 	if err := Update(t.Context(), c, "42", UpdateOptions{}); err == nil {
 		t.Error("accepted empty update")
 	}
+	if err := Update(t.Context(), c, "42", UpdateOptions{BillingRate: new(json.Number(""))}); err == nil {
+		t.Error("accepted empty billing_rate")
+	}
 }

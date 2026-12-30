@@ -1,7 +1,6 @@
 package estimates
 
 import (
-	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -33,14 +32,6 @@ func checkOneOf(field string, value *string, allowed []string) error {
 func checkRequired(field string, value *string) error {
 	if value != nil && strings.TrimSpace(*value) == "" {
 		return fmt.Errorf("%s is required", field)
-	}
-	return nil
-}
-
-// checkNumber rejects a pointer to an empty number, which encoding/json would send as 0.
-func checkNumber(field string, value *json.Number) error {
-	if value != nil && *value == "" {
-		return fmt.Errorf("%s cannot be blank", field)
 	}
 	return nil
 }
@@ -90,7 +81,7 @@ func validateFields(opts UpdateOptions) error {
 		checkRequired("estimate currency", opts.Currency),
 		checkOneOf("estimate_type", opts.EstimateType, estimateTypes),
 		checkOneOf("ec_status", opts.ECStatus, ecStatuses),
-		checkNumber("discount_percent", opts.DiscountPercent),
+		validate.OptionalDecimal("discount_percent", opts.DiscountPercent),
 	); err != nil {
 		return err
 	}
@@ -129,8 +120,8 @@ func validateItemFields(opts UpdateItemOptions) error {
 		checkRequired("description", opts.Description),
 		checkRequired("price", opts.Price),
 		checkOneOf("sales_tax_status", opts.SalesTaxStatus, salesTaxStatuses),
-		checkNumber("sales_tax_rate", opts.SalesTaxRate),
-		checkNumber("second_sales_tax_rate", opts.SecondSalesTaxRate),
+		validate.OptionalDecimal("sales_tax_rate", opts.SalesTaxRate),
+		validate.OptionalDecimal("second_sales_tax_rate", opts.SecondSalesTaxRate),
 	)
 }
 

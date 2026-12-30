@@ -60,6 +60,35 @@ func TestInvoiceWrites(t *testing.T) {
 	}
 }
 
+func TestInvoiceUpdateFields(t *testing.T) {
+	c := testutil.NoRequests(t)
+	empty := new(json.Number)
+	for _, opts := range []UpdateOptions{{DiscountPercent: empty}, {ExchangeRate: empty}} {
+		if err := Update(t.Context(), c, "7", opts); err == nil {
+			t.Errorf("accepted %+v", opts)
+		}
+	}
+	for _, item := range []InvoiceItemUpdate{
+		{ID: 1, Position: empty}, {ID: 1, SalesTaxRate: empty}, {ID: 1, SecondSalesTaxRate: empty},
+		{ID: 1, Destroy: 1, Price: new("0")}, {ID: 1, Destroy: 1, Description: new("edit")},
+		{Description: new("Work")}, {Description: new("Work"), Price: new(" ")},
+		{Description: new("Goods"), ItemType: new("Stock"), Price: new("10")},
+	} {
+		if err := Update(t.Context(), c, "7", UpdateOptions{InvoiceItems: []InvoiceItemUpdate{item}}); err == nil || !strings.Contains(err.Error(), "invoice item 1") {
+			t.Errorf("item %+v: %v", item, err)
+		}
+	}
+	for _, item := range []InvoiceItemUpdate{
+		{ID: 1, Description: new("Edit")}, {ID: 1, SalesTaxRate: new(json.Number("0"))},
+		{Description: new("Time"), ItemType: new("Hours")}, {Description: new("Note"), ItemType: new("Comment")},
+		{Description: new("Goods"), ItemType: new("Stock"), StockItemURL: new("https://example.com/stock_items/1"), Price: new("0")},
+	} {
+		if err := validateUpdate(UpdateOptions{InvoiceItems: []InvoiceItemUpdate{item}}); err != nil {
+			t.Errorf("item %+v: %v", item, err)
+		}
+	}
+}
+
 func TestInvalidInvoiceWrites(t *testing.T) {
 	c := testutil.NoRequests(t)
 	bad, neg := "", -1

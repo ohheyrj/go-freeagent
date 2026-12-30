@@ -3,6 +3,8 @@ package tasks
 import (
 	"fmt"
 	"strings"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
 func validateCreate(opts CreateOptions) error {
@@ -20,7 +22,10 @@ func validateUpdate(opts UpdateOptions) error {
 	if opts == (UpdateOptions{}) {
 		return fmt.Errorf("at least one task field must be provided")
 	}
-	return validateFields(opts)
+	if err := validateFields(opts); err != nil {
+		return err
+	}
+	return validate.OptionalDecimal("billing_rate", opts.BillingRate)
 }
 
 func validateFields(opts UpdateOptions) error {

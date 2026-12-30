@@ -305,6 +305,34 @@ func TestUpdateRejectsInvalidInput(t *testing.T) {
 	}
 }
 
+func TestUpdateRejectsInvalidDecimals(t *testing.T) {
+	client := testutil.NoRequests(t)
+	typ := reflect.TypeFor[UpdateOptions]()
+	for i := 0; i < typ.NumField(); i++ {
+		field := typ.Field(i)
+		if field.Type != reflect.TypeFor[*json.Number]() {
+			continue
+		}
+		name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+		t.Run(name, func(t *testing.T) {
+			var opts UpdateOptions
+			var value json.Number
+			reflect.ValueOf(&opts).Elem().Field(i).Set(reflect.ValueOf(&value))
+			for _, invalid := range []json.Number{"", "01"} {
+				value = invalid
+				err := Update(t.Context(), client, "42", opts)
+				if err == nil || !strings.Contains(err.Error(), name) {
+					t.Errorf("expected %s error for %q, got %v", name, value, err)
+				}
+			}
+			value = "0"
+			if err := validateUpdate(opts); err != nil {
+				t.Errorf("explicit zero rejected: %v", err)
+			}
+		})
+	}
+}
+
 func TestUpdatePreservesAPIError(t *testing.T) {
 	client := expenseTestClient(func(*http.Request) *http.Response {
 		return expenseResponse(http.StatusUnprocessableEntity, `{"errors":[{"message":"Invalid category"}]}`)

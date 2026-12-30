@@ -13,6 +13,26 @@ import (
 	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
 
+func TestCreditNoteUpdateFields(t *testing.T) {
+	c := testutil.NoRequests(t)
+	empty := new(json.Number)
+	for _, opts := range []UpdateOptions{{DiscountPercent: empty}, {ExchangeRate: empty}} {
+		if err := Update(t.Context(), c, "42", opts); err == nil {
+			t.Errorf("accepted %+v", opts)
+		}
+	}
+	for _, item := range []CreditNoteItemUpdate{
+		{ID: 1, Price: empty}, {ID: 1, Quantity: empty}, {ID: 1, Position: empty},
+		{ID: 1, SalesTaxRate: empty}, {ID: 1, SecondSalesTaxRate: empty},
+		{ID: 1, Destroy: 1, Price: new(json.Number("0"))}, {ID: 1, Destroy: 1, Description: new("edit")},
+		{Description: new("Note"), ItemType: new("Comment"), Price: empty},
+	} {
+		if err := Update(t.Context(), c, "42", UpdateOptions{CreditNoteItems: []CreditNoteItemUpdate{item}}); err == nil || !strings.Contains(err.Error(), "credit note item 1") {
+			t.Errorf("item %+v: %v", item, err)
+		}
+	}
+}
+
 func mockWrite(t *testing.T, method, path, want string, status int, body, location string) *freeagent.Client {
 	t.Helper()
 	calls := 0

@@ -93,6 +93,8 @@ func TestUpdateItemErrors(t *testing.T) {
 		{"sales_tax_status", UpdateItemOptions{SalesTaxStatus: new("OTHER")}},
 		{"sales_tax_rate", UpdateItemOptions{SalesTaxRate: new(json.Number(""))}},
 		{"second_sales_tax_rate", UpdateItemOptions{SecondSalesTaxRate: new(json.Number(""))}},
+		{"sales_tax_rate", UpdateItemOptions{SalesTaxRate: new(json.Number("01"))}},
+		{"second_sales_tax_rate", UpdateItemOptions{SecondSalesTaxRate: new(json.Number("01"))}},
 	} {
 		checkError(t, UpdateItem(t.Context(), testutil.NoRequests(t), "7", tc.opts), tc.want)
 	}

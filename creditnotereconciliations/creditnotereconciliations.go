@@ -93,8 +93,8 @@ func (opts UpdateOptions) validate() error {
 	if opts == (UpdateOptions{}) {
 		return fmt.Errorf("at least one credit note reconciliation field is required")
 	}
-	if opts.GrossValue != nil && strings.TrimSpace(opts.GrossValue.String()) == "" {
-		return fmt.Errorf("gross_value is required")
+	if err := validate.OptionalDecimal("gross_value", opts.GrossValue); err != nil {
+		return err
 	}
 	if opts.Invoice != nil && strings.TrimSpace(*opts.Invoice) == "" {
 		return fmt.Errorf("invoice is required")
@@ -102,8 +102,8 @@ func (opts UpdateOptions) validate() error {
 	if opts.CreditNote != nil && strings.TrimSpace(*opts.CreditNote) == "" {
 		return fmt.Errorf("credit_note is required")
 	}
-	if opts.ExchangeRate != nil && *opts.ExchangeRate == "" {
-		return fmt.Errorf("exchange_rate cannot be empty")
+	if err := validate.OptionalDecimal("exchange_rate", opts.ExchangeRate); err != nil {
+		return err
 	}
 	if opts.DatedOn != nil {
 		return validate.Date("dated_on", *opts.DatedOn)

@@ -31,12 +31,40 @@ func validateUpdate(opts UpdateOptions) error {
 	if reflect.ValueOf(opts).IsZero() {
 		return fmt.Errorf("at least one credit note field is required")
 	}
+	if err := validate.OptionalDecimal("discount_percent", opts.DiscountPercent); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("exchange_rate", opts.ExchangeRate); err != nil {
+		return err
+	}
 	for i, item := range opts.CreditNoteItems {
+		if item.Destroy == 1 && item != (CreditNoteItemUpdate{ID: item.ID, Destroy: 1}) {
+			return fmt.Errorf("credit note item %d: cannot edit and delete the same line", i+1)
+		}
+		if err := validateItemDecimals(item); err != nil {
+			return fmt.Errorf("credit note item %d: %w", i+1, err)
+		}
 		if err := validateItem(item); err != nil {
 			return fmt.Errorf("credit note item %d: %w", i+1, err)
 		}
 	}
 	return validateFields(opts)
+}
+
+func validateItemDecimals(item CreditNoteItemUpdate) error {
+	if err := validate.OptionalDecimal("position", item.Position); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("quantity", item.Quantity); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("price", item.Price); err != nil {
+		return err
+	}
+	if err := validate.OptionalDecimal("sales_tax_rate", item.SalesTaxRate); err != nil {
+		return err
+	}
+	return validate.OptionalDecimal("second_sales_tax_rate", item.SecondSalesTaxRate)
 }
 
 func validateFields(opts UpdateOptions) error {

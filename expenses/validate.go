@@ -1,6 +1,7 @@
 package expenses
 
 import (
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -50,6 +51,30 @@ func validateFields(opts UpdateOptions) error {
 	}
 	if opts.Description != nil && strings.TrimSpace(*opts.Description) == "" {
 		return fmt.Errorf("description cannot be blank")
+	}
+
+	for _, field := range []struct {
+		name  string
+		value *json.Number
+	}{
+		{"gross_value", opts.GrossValue},
+		{"native_gross_value", opts.NativeGrossValue},
+		{"sales_tax_rate", opts.SalesTaxRate},
+		{"sales_tax_value", opts.SalesTaxValue},
+		{"native_sales_tax_value", opts.NativeSalesTaxValue},
+		{"manual_sales_tax_amount", opts.ManualSalesTaxAmount},
+		{"second_sales_tax_rate", opts.SecondSalesTaxRate},
+		{"stock_altering_quantity", opts.StockAlteringQuantity},
+		{"rebill_factor", opts.RebillFactor},
+		{"mileage", opts.Mileage},
+		{"reclaim_mileage", opts.ReclaimMileage},
+		{"initial_rate_mileage", opts.InitialRateMileage},
+		{"reclaim_mileage_rate", opts.ReclaimMileageRate},
+		{"rebill_mileage_rate", opts.RebillMileageRate},
+	} {
+		if err := validate.OptionalDecimal(field.name, field.value); err != nil {
+			return err
+		}
 	}
 
 	for _, date := range []struct {
