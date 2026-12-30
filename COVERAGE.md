@@ -2,8 +2,8 @@
 
 | Measure | Go SDK |
 | --- | --- |
-| API areas with dedicated support | **41 of 48 (85.4%)** — 41 complete, 0 partial |
-| In-scope endpoints supported | **182 of 211 (86.3%)** |
+| API areas with dedicated support | **43 of 48 (89.6%)** — 43 complete, 0 partial |
+| In-scope endpoints supported | **184 of 211 (87.2%)** |
 
 This page tracks the current source tree, not necessarily the latest release.
 The [FreeAgent API index](https://dev.freeagent.com/docs) and OAuth documentation
@@ -15,10 +15,10 @@ links to Income Tax Returns, so those endpoints count only once.
 
 API areas and endpoints are split into these lists:
 
-- [Completed](#completed): 41 areas with every in-scope endpoint supported
+- [Completed](#completed): 43 areas with every in-scope endpoint supported
 - [Partially completed](#partially-completed): 0 areas
 - [Out of scope](#out-of-scope): 8 endpoints
-- [Not done](#not-done): 7 areas, with 29 endpoints outstanding
+- [Not done](#not-done): 5 areas, with 27 endpoints outstanding
 
 Expand an area to see its endpoints. Paths are relative to `/v2`. SDK resource
 operations take a `context.Context` followed by a `*freeagent.Client`. Completed
@@ -455,6 +455,17 @@ individual limitations.
 </details>
 
 <details>
+<summary><strong>Payroll Profiles</strong> (1/1)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/payroll_profiles)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /payroll_profiles/:year` | `payrollprofiles.List` | Lists profiles by UK tax year ending year, optionally filtered by numeric user ID. |
+
+</details>
+
+<details>
 <summary><strong>Profit & Loss</strong> (1/1)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/profit_and_loss)
@@ -504,6 +515,17 @@ individual limitations.
 | --- | --- | --- |
 | `GET /recurring_invoices` | `invoices.ListRecurring` | Paginates recurring invoice templates with optional view and contact filters. |
 | `GET /recurring_invoices/:id` | `invoices.GetRecurring` | Fetches invoice details and the schedule by internal template ID. |
+
+</details>
+
+<details>
+<summary><strong>Sales Tax</strong> (1/1)</summary>
+
+[FreeAgent documentation](https://dev.freeagent.com/docs/sales_tax)
+
+| Endpoint | Go SDK | Notes |
+| --- | --- | --- |
+| `GET /ec_moss/sales_tax_rates` | `salestax.List` | Lists EC VAT MOSS rates by country and transaction date. |
 
 </details>
 
@@ -688,17 +710,6 @@ No partially completed areas.
 </details>
 
 <details>
-<summary><strong>Payroll Profiles</strong> (0/1)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/payroll_profiles)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /payroll_profiles/:year` | List all profiles for a given tax year |
-
-</details>
-
-<details>
 <summary><strong>Price List Items</strong> (0/5)</summary>
 
 [FreeAgent documentation](https://dev.freeagent.com/docs/price_list_items)
@@ -713,16 +724,6 @@ No partially completed areas.
 
 </details>
 
-<details>
-<summary><strong>Sales Tax</strong> (0/1)</summary>
-
-[FreeAgent documentation](https://dev.freeagent.com/docs/sales_tax)
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /ec_moss/sales_tax_rates` | List EC VAT MOSS sales tax rates |
-
-</details>
 
 <details>
 <summary><strong>Sales Tax Periods</strong> (0/5)</summary>

@@ -177,8 +177,10 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [invoices](invoices/) | Manage invoices, line items, status and default text; send email, collect Direct Debits, convert to credit notes, download PDFs and retrieve timelines and recurring templates. |
 | [journalsets](journalsets/) | List, retrieve, create, update and delete journal sets and read opening balances |
 | [payroll](payroll/) | List UK payroll periods and payments, retrieve payslips and update payment status |
+| [payrollprofiles](payrollprofiles/) | List UK payroll profiles by tax year, optionally filtered by user |
 | [projects](projects/) | List projects by status, retrieve details, create, update and delete projects |
 | [properties](properties/) | List, retrieve, create, update and delete properties for unincorporated landlords |
+| [salestax](salestax/) | Look up EC VAT MOSS rates by country and transaction date |
 | [stockitems](stockitems/) | List stock items by date or description and retrieve quantities and balances by ID |
 | [tasks](tasks/) | List tasks across projects or by project, create tasks under a project, and retrieve, update or delete tasks by ID |
 | [tax](tax/) | Retrieve Corporation Tax, VAT and Self Assessment returns and record their filing and payment status |
@@ -355,6 +357,21 @@ To change a payment's recorded status, pass its `DueOn` date (YYYY-MM-DD) to
 Use `payroll.MarkAsUnpaid` to reverse the status. Both calls change records and
 return the updated tax year.
 
+### Payroll profiles
+
+Use the tax year's **ending year** and an optional numeric user ID. For example,
+to retrieve user 107's profile for 2025/26:
+
+```go
+profiles, err := payrollprofiles.List(ctx, client, payrollprofiles.ListOptions{
+    Year:   2026,
+    UserID: "107",
+})
+```
+
+Omit `UserID` to list all profiles for the year. The SDK builds the user URL
+from the configured API base. Each returned `Profile.UserURL` is a full URL.
+
 ### Projects
 
 Use a contact resource URL when creating a project and the project's numeric ID
@@ -383,6 +400,15 @@ return projects.Update(ctx, client, id, projects.UpdateOptions{
 
 Import `encoding/json` for `json.Number`. Nil update fields are unchanged.
 Use `new("")` to clear `StartsOn` or `EndsOn`, or `new(false)` to turn off a flag.
+
+### Sales tax
+
+Use the country name from `place_of_supply` and the transaction date to look up
+EC VAT MOSS rates. Each rate includes a `Band` and a `Percentage` (`json.Number`).
+
+```go
+rates, err := salestax.List(ctx, client, "Austria", "2017-01-01")
+```
 
 ### Stock items
 
