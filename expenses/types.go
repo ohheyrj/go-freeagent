@@ -1,6 +1,10 @@
 package expenses
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
+)
 
 // ExpenseAttachment describes a new file attached to an expense.
 // Data holds raw file bytes, which are base64-encoded during JSON
@@ -17,7 +21,7 @@ type ExpenseAttachment struct {
 // ExpenseFields contains the attributes shared by expense requests and responses.
 type ExpenseFields struct {
 	UserURL          string `json:"user"`
-	Category         string `json:"category"`
+	CategoryURL      string `json:"category"`
 	DatedOn          string `json:"dated_on"`
 	Description      string `json:"description"`
 	ReceiptReference string `json:"receipt_reference,omitempty"`
@@ -100,6 +104,9 @@ type Expense struct {
 	DepreciationSchedule string `json:"depreciation_schedule,omitempty"`
 }
 
+// ID extracts the numeric ID from the expense's URL without an HTTP request.
+func (e Expense) ID() (string, error) { return validate.IDFromURL("expense", e.ExpenseURL) }
+
 // CreateOptions describes a new expense. Set Attachment to upload a
 // new file or FileURL to link an existing one, but not both.
 type CreateOptions struct {
@@ -168,7 +175,7 @@ type MileageRate struct {
 // value, including false or zero. Dates use YYYY-MM-DD.
 type UpdateOptions struct {
 	UserURL          *string `json:"user,omitempty"`
-	Category         *string `json:"category,omitempty"`
+	CategoryURL      *string `json:"category,omitempty"`
 	DatedOn          *string `json:"dated_on,omitempty"`
 	Description      *string `json:"description,omitempty"`
 	ReceiptReference *string `json:"receipt_reference,omitempty"`

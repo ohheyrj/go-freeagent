@@ -12,10 +12,27 @@ import (
 	"github.com/ohheyrj/go-freeagent/internal/testutil"
 )
 
+func TestInvoiceIDs(t *testing.T) {
+	invoice := Invoice{URL: "/v2/invoices/42", Reference: "123"}
+	if got, err := invoice.ID(); err != nil || got != "42" {
+		t.Fatalf("invoice ID = %q, %v", got, err)
+	}
+	item := InvoiceItem{URL: "/v2/invoices/42/invoice_items/7"}
+	if got, err := item.ID(); err != nil || got != "7" {
+		t.Fatalf("item ID = %q, %v", got, err)
+	}
+	if _, err := (Invoice{Reference: "123"}).ID(); err == nil {
+		t.Error("accepted invoice without URL")
+	}
+	if _, err := (InvoiceItem{}).ID(); err == nil {
+		t.Error("accepted invoice item without URL")
+	}
+}
+
 func TestCreateCustomItems(t *testing.T) {
 	disabled := false
 	opts := CreateOptions{
-		Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17",
+		ContactURL: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17",
 		PaymentMethods: &InvoicePaymentMethods{Stripe: &disabled},
 		InvoiceItems: []InvoiceItem{
 			{Description: "Consulting", ItemType: "Services", Quantity: "1", Price: "20.00", SalesTaxRate: "0"},
@@ -31,7 +48,7 @@ func TestCreateCustomItems(t *testing.T) {
 			t.Fatal(err)
 		}
 		want := map[string]any{"invoice": map[string]any{
-			"contact": opts.Contact, "dated_on": opts.DatedOn, "payment_terms_in_days": float64(0),
+			"contact": opts.ContactURL, "dated_on": opts.DatedOn, "payment_terms_in_days": float64(0),
 			"send_new_invoice_emails": false, "include_expenses": nil, "include_estimates": nil,
 			"payment_methods": map[string]any{"stripe": false},
 			"invoice_items": []any{
@@ -62,7 +79,9 @@ func TestCreateRejectsInvalidInput(t *testing.T) {
 		field  string
 		change func(*CreateOptions)
 	}{
-		{"contact", func(o *CreateOptions) { o.Contact = "" }},
+		{"include_expenses", func(o *CreateOptions) { o.IncludeExpenses = new(ExpenseGrouping("invalid")) }},
+		{"include_estimates", func(o *CreateOptions) { o.IncludeEstimates = new(EstimateGrouping("")) }},
+		{"contact", func(o *CreateOptions) { o.ContactURL = "" }},
 		{"dated_on", func(o *CreateOptions) { o.DatedOn = "2026-02-30" }},
 		{"due_on", func(o *CreateOptions) { o.DueOn = "tomorrow" }},
 		{"payment terms", func(o *CreateOptions) { o.PaymentTermsInDays = -1 }},
@@ -70,7 +89,7 @@ func TestCreateRejectsInvalidInput(t *testing.T) {
 		{"price", func(o *CreateOptions) { o.InvoiceItems[0].Price = "" }},
 		{"stock_item", func(o *CreateOptions) { o.InvoiceItems[0].ItemType = "Stock" }},
 	} {
-		opts := CreateOptions{Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17",
+		opts := CreateOptions{ContactURL: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17",
 			InvoiceItems: []InvoiceItem{{Description: "Setup", ItemType: "Services", Price: "10"}}}
 		tc.change(&opts)
 		if _, err := Create(t.Context(), client, opts); err == nil || !strings.Contains(err.Error(), tc.field) {
@@ -274,7 +293,7 @@ func TestCreateResponseErrors(t *testing.T) {
 				req.Body.Close()
 				return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
 			})}}
-			got, err := Create(t.Context(), c, CreateOptions{Contact: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17"})
+			got, err := Create(t.Context(), c, CreateOptions{ContactURL: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17"})
 			if calls != 1 || got.URL != "" || err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("got %v, %v after %d requests; want one request and error containing %q", got, err, calls, tc.want)
 			}
@@ -310,4 +329,31 @@ func TestGetDefaultAdditionalText(t *testing.T) {
 		}
 	}
 	testutil.CheckGETErrors(t, GetDefaultAdditionalText, path, "default_additional_text")
+}
+
+func TestCreateGrouping(t *testing.T) {
+	for _, tc := range []struct {
+		expenses                    ExpenseGrouping
+		estimates                   EstimateGrouping
+		wantExpenses, wantEstimates string
+	}{
+		{ExpensesSingleLine, EstimatesSingleLine, "billed_grouped_by_single_expense", "billed_grouped_by_single_estimate"},
+		{ExpensesSeparateLines, EstimatesSeparateLines, "billed_grouped_by_expense", "billed_grouped_by_estimate"},
+	} {
+		opts := CreateOptions{ContactURL: freeagent.DefaultBaseURL + "/contacts/7", DatedOn: "2026-12-17", IncludeExpenses: &tc.expenses, IncludeEstimates: &tc.estimates}
+		if err := validateCreate(opts); err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got map[string]any
+		if err := json.Unmarshal(data, &got); err != nil {
+			t.Fatal(err)
+		}
+		if got["include_expenses"] != tc.wantExpenses || got["include_estimates"] != tc.wantEstimates {
+			t.Errorf("unexpected grouping: %s", data)
+		}
+	}
 }

@@ -119,8 +119,10 @@ func TestWrites(t *testing.T) {
 	if err != nil || got != (Note{URL: base + "/notes/42"}) {
 		t.Fatalf("Create = %+v, %v", got, err)
 	}
-	if err := Update(t.Context(), c, "42", text); err != nil {
-		t.Fatal(err)
+	got, err = Update(t.Context(), c, "42", text)
+	want := Note{URL: base + "/notes/42", Note: "Hello", ParentURL: base + "/contacts/7", Author: "Jo", CreatedAt: "2025-01-01T00:00:00Z", UpdatedAt: "2025-01-02T00:00:00Z"}
+	if err != nil || got != want {
+		t.Fatalf("Update = %+v, %v; want %+v", got, err, want)
 	}
 	for _, body := range []string{"{", "{}", `{"note":null}`} {
 		if _, err := Create(t.Context(), mock(t, exchange{"POST", path, 200, body, nil}), parent, text); err == nil {
@@ -129,10 +131,21 @@ func TestWrites(t *testing.T) {
 	}
 	c = mock(t, exchange{"POST", path, 422, "", nil}, exchange{"PUT", "/notes/42", 422, "", nil})
 	_, err = Create(t.Context(), c, parent, text)
-	for _, e := range []error{err, Update(t.Context(), c, "42", text)} {
+	_, updateErr := Update(t.Context(), c, "42", text)
+	for _, e := range []error{err, updateErr} {
 		var apiErr *freeagent.APIError
 		if !errors.As(e, &apiErr) || apiErr.StatusCode != 422 {
 			t.Errorf("want APIError 422, got %v", e)
+		}
+	}
+}
+
+func TestUpdateMalformedResponses(t *testing.T) {
+	for _, body := range []string{"", "{", "{}", `{"note":null}`, `{"note":[]}`, `{"note":{"author":"Jo","note":42}}`} {
+		c := mock(t, exchange{"PUT", "/notes/42", 200, body, nil})
+		got, err := Update(t.Context(), c, "42", text)
+		if err == nil || got != (Note{}) {
+			t.Errorf("Update with response %q = %+v, %v; want zero note and error", body, got, err)
 		}
 	}
 }
@@ -166,12 +179,12 @@ func TestValidation(t *testing.T) {
 		if _, err := Create(ctx, c, Parent{ProjectID: "8"}, s); err == nil {
 			t.Error("Create accepted blank text")
 		}
-		if err := Update(ctx, c, "42", s); err == nil {
+		if _, err := Update(ctx, c, "42", s); err == nil {
 			t.Error("Update accepted blank text")
 		}
 	}
 	for _, id := range []string{"", "0", "-1", "1/2"} {
-		if err := Update(ctx, c, id, text); err == nil {
+		if _, err := Update(ctx, c, id, text); err == nil {
 			t.Errorf("Update accepted %q", id)
 		}
 	}

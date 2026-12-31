@@ -11,7 +11,7 @@ import (
 )
 
 func validBill() CreateOptions {
-	return CreateOptions{Contact: freeagent.DefaultBaseURL + "/contacts/1", Reference: "REF100", DatedOn: "2026-01-01", DueOn: "2026-01-31", BillItems: []BillItemOptions{{Category: freeagent.DefaultBaseURL + "/categories/609", TotalValue: "100.00"}}}
+	return CreateOptions{ContactURL: freeagent.DefaultBaseURL + "/contacts/1", Reference: "REF100", DatedOn: "2026-01-01", DueOn: "2026-01-31", BillItems: []BillItemOptions{{CategoryURL: freeagent.DefaultBaseURL + "/categories/609", TotalValue: "100.00"}}}
 }
 
 func TestCreate(t *testing.T) {
@@ -28,8 +28,8 @@ func TestCreate(t *testing.T) {
 		}
 		var payload struct {
 			Bill struct {
-				Contact string
-				Items   []struct {
+				ContactURL string `json:"contact"`
+				Items      []struct {
 					Amount string `json:"total_value"`
 				} `json:"bill_items"`
 				Attachment struct{ Data string }
@@ -40,7 +40,7 @@ func TestCreate(t *testing.T) {
 			t.Fatal(err)
 		}
 		b := payload.Bill
-		if b.Contact != opts.Contact || len(b.Items) != 1 || b.Items[0].Amount != "100.00" || b.Attachment.Data != "YWJj" || b.Inclusive == nil || *b.Inclusive {
+		if b.ContactURL != opts.ContactURL || len(b.Items) != 1 || b.Items[0].Amount != "100.00" || b.Attachment.Data != "YWJj" || b.Inclusive == nil || *b.Inclusive {
 			t.Fatalf("unexpected bill: %+v", b)
 		}
 		return &http.Response{StatusCode: 201, Header: http.Header{"Location": {location}}, Body: http.NoBody}, nil
@@ -56,7 +56,7 @@ func TestInvalidBillDoesNotPost(t *testing.T) {
 		want   string
 		change func(*CreateOptions)
 	}{
-		{"contact", func(o *CreateOptions) { o.Contact = " " }},
+		{"contact", func(o *CreateOptions) { o.ContactURL = " " }},
 		{"reference", func(o *CreateOptions) { o.Reference = "" }},
 		{"payment_reference", func(o *CreateOptions) { o.PaymentReference = "bad-ref" }},
 		{"payment_reference", func(o *CreateOptions) { o.PaymentReference = strings.Repeat("a", 19) }},

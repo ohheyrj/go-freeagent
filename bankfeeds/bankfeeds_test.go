@@ -23,9 +23,9 @@ func TestGet(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := Feed{
-		URL:         "https://api.freeagent.com/v2/bank_feeds/7",
-		BankAccount: "https://api.freeagent.com/v2/bank_accounts/22",
-		State:       "enabled", FeedType: "api", BankServiceName: "Mettle",
+		URL:            "https://api.freeagent.com/v2/bank_feeds/7",
+		BankAccountURL: "https://api.freeagent.com/v2/bank_accounts/22",
+		State:          "enabled", FeedType: "api", BankServiceName: "Mettle",
 		CreatedAt: "2020-11-17T09:50:02.000Z", UpdatedAt: "2020-12-01T10:00:00.000Z",
 		SCAExpiresAt: "2021-01-01T01:01:01.000Z",
 	}

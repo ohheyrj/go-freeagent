@@ -17,6 +17,7 @@ func TestGetTransaction(t *testing.T) {
 	const fixture = `{
 	  "bank_transaction": {
 	    "url": "https://api.freeagent.com/v2/bank_transactions/42",
+	    "bank_account": "https://api.freeagent.com/v2/bank_accounts/17",
 	    "dated_on": "2026-12-10",
 	    "amount": "-10.80",
 	    "unexplained_amount": "-5.00",
@@ -49,6 +50,7 @@ func TestGetTransaction(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := Transaction{
+		BankAccountURL:    "https://api.freeagent.com/v2/bank_accounts/17",
 		URL:               "https://api.freeagent.com/v2/bank_transactions/42",
 		DatedOn:           "2026-12-10",
 		Amount:            "-10.80",
@@ -129,4 +131,16 @@ func TestTransactionReadErrors(t *testing.T) {
 
 func TestDeleteTransaction(t *testing.T) {
 	testutil.CheckDelete(t, DeleteTransaction, "bank transaction ID", "42", "/bank_transaction/42")
+}
+
+func TestTransactionID(t *testing.T) {
+	resource := Transaction{URL: "https://api.freeagent.com/v2/bank_transactions/42"}
+	if id, err := resource.ID(); err != nil || id != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", id, err)
+	}
+	for _, rawURL := range []string{"", "/bank_transactions/0", "/bank_transactions/invalid"} {
+		if _, err := (Transaction{URL: rawURL}).ID(); err == nil {
+			t.Errorf("ID() accepted %q", rawURL)
+		}
+	}
 }

@@ -1,5 +1,7 @@
 package timeslips
 
+import "github.com/ohheyrj/go-freeagent/internal/validate"
+
 // Timeslip records time spent on a task. DatedOn is a calendar date and Hours is a decimal
 // string. InvoiceURL is empty when the entry has no associated invoice.
 type Timeslip struct {
@@ -11,6 +13,11 @@ type Timeslip struct {
 	Hours      string `json:"hours"`
 	Comment    string `json:"comment"`
 	InvoiceURL string `json:"billed_on_invoice"`
+}
+
+// ID extracts the numeric ID from the timeslip's URL without an HTTP request.
+func (t Timeslip) ID() (string, error) {
+	return validate.IDFromURL("timeslip", t.URL)
 }
 
 // ListOptions filters time entries by view, resource IDs, and dates. Empty fields

@@ -23,7 +23,7 @@ func TestGet(t *testing.T) {
 	want := HirePurchase{
 		URL:                             freeagent.DefaultBaseURL + "/hire_purchases/42",
 		Description:                     "Van purchase",
-		Bill:                            freeagent.DefaultBaseURL + "/bills/17",
+		BillURL:                         freeagent.DefaultBaseURL + "/bills/17",
 		LiabilitiesOverOneYearCategory:  freeagent.DefaultBaseURL + "/categories/793-1",
 		LiabilitiesUnderOneYearCategory: freeagent.DefaultBaseURL + "/categories/792-1",
 	}
@@ -59,4 +59,16 @@ func TestListEmpty(t *testing.T) {
 func TestErrors(t *testing.T) {
 	testutil.CheckGETErrors(t, List, "/hire_purchases?page=1&per_page=100", "hire_purchases")
 	testutil.CheckGETByIDErrors(t, Get, "/hire_purchases", "hire_purchase")
+}
+
+func TestHirePurchaseID(t *testing.T) {
+	resource := HirePurchase{URL: "https://api.freeagent.com/v2/hire_purchases/42"}
+	if id, err := resource.ID(); err != nil || id != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", id, err)
+	}
+	for _, rawURL := range []string{"", "/hire_purchases/0", "/hire_purchases/invalid"} {
+		if _, err := (HirePurchase{URL: rawURL}).ID(); err == nil {
+			t.Errorf("ID() accepted %q", rawURL)
+		}
+	}
 }

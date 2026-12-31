@@ -161,3 +161,23 @@ func TestAPIErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestSetID(t *testing.T) {
+	got, err := (Set{URL: "https://example.test/v2/journalsets/42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID = %q, %v", got, err)
+	}
+	if _, err := (Set{}).ID(); err == nil {
+		t.Error("accepted missing URL")
+	}
+}
+
+func TestEntryID(t *testing.T) {
+	got, err := (Entry{URL: "https://example.test/v2/journalsets/42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID = %q, %v", got, err)
+	}
+	if _, err := (Entry{}).ID(); err == nil {
+		t.Error("accepted missing URL")
+	}
+}

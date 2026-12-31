@@ -1,5 +1,7 @@
 package trackinggroups
 
+import "github.com/ohheyrj/go-freeagent/internal/validate"
+
 // Status describes the visibility of a tracking group or label.
 type Status string
 
@@ -18,11 +20,21 @@ type TrackingGroup struct {
 	UpdatedAt string               `json:"updated_at"`
 }
 
+// ID extracts the numeric ID from the tracking group's URL without an HTTP request.
+func (t TrackingGroup) ID() (string, error) {
+	return validate.IDFromURL("tracking group", t.URL)
+}
+
 // TrackingGroupLabel is hidden if either the label or its group is hidden.
 type TrackingGroupLabel struct {
 	URL    string `json:"url"`
 	Name   string `json:"name"`
 	Status Status `json:"status"`
+}
+
+// ID extracts the numeric ID from the tracking group label's URL without an HTTP request.
+func (t TrackingGroupLabel) ID() (string, error) {
+	return validate.IDFromURL("tracking group label", t.URL)
 }
 
 // ListOptions controls which groups and labels to return and how to order groups.

@@ -1,3 +1,4 @@
+// Package resource provides shared operations for FreeAgent resources identified by numeric ID.
 package resource
 
 import (

@@ -65,7 +65,7 @@ func Get(ctx context.Context, c *freeagent.Client, id string) (CreditNoteReconci
 
 // Create returns the saved reconciliation, or just its URL for a Location-only response.
 func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (CreditNoteReconciliation, error) {
-	fields := UpdateOptions{GrossValue: &opts.GrossValue, Invoice: &opts.Invoice, CreditNote: &opts.CreditNote, ExchangeRate: nil}
+	fields := UpdateOptions{GrossValue: &opts.GrossValue, InvoiceURL: &opts.InvoiceURL, CreditNoteURL: &opts.CreditNoteURL, ExchangeRate: nil}
 	if opts.DatedOn != "" {
 		fields.DatedOn = &opts.DatedOn
 	}
@@ -96,10 +96,10 @@ func (opts UpdateOptions) validate() error {
 	if err := validate.OptionalDecimal("gross_value", opts.GrossValue); err != nil {
 		return err
 	}
-	if opts.Invoice != nil && strings.TrimSpace(*opts.Invoice) == "" {
+	if opts.InvoiceURL != nil && strings.TrimSpace(*opts.InvoiceURL) == "" {
 		return fmt.Errorf("invoice is required")
 	}
-	if opts.CreditNote != nil && strings.TrimSpace(*opts.CreditNote) == "" {
+	if opts.CreditNoteURL != nil && strings.TrimSpace(*opts.CreditNoteURL) == "" {
 		return fmt.Errorf("credit_note is required")
 	}
 	if err := validate.OptionalDecimal("exchange_rate", opts.ExchangeRate); err != nil {

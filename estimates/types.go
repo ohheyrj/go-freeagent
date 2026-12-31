@@ -1,6 +1,10 @@
 package estimates
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
+)
 
 // Estimate describes a FreeAgent estimate, quote or proposal. DatedOn uses
 // YYYY-MM-DD; CreatedAt and UpdatedAt are UTC timestamps. Monetary values are
@@ -39,6 +43,11 @@ type Estimate struct {
 	UpdatedAt string `json:"updated_at"`
 }
 
+// ID returns the numeric estimate ID from its resource URL.
+func (e Estimate) ID() (string, error) {
+	return validate.IDFromURL("estimate", e.URL)
+}
+
 // EstimateItem describes a line on an estimate. Quantity, Price and the sales
 // tax values are decimal strings.
 type EstimateItem struct {
@@ -61,6 +70,11 @@ type EstimateItem struct {
 	UpdatedAt string `json:"updated_at"`
 }
 
+// ID returns the numeric estimate item ID from its resource URL.
+func (i EstimateItem) ID() (string, error) {
+	return validate.IDFromURL("estimate item", i.URL)
+}
+
 // ListOptions specifies optional filters when listing estimates.
 // Leave fields empty to omit them from the request.
 type ListOptions struct {
@@ -79,12 +93,12 @@ type ListOptions struct {
 	InvoiceID string // Internal numeric invoice ID, not a URL
 }
 
-// CreateOptions describes a new estimate. Contact, Reference, EstimateType,
-// Status, DatedOn (YYYY-MM-DD) and Currency are required. Contact and Project
+// CreateOptions describes a new estimate. ContactURL, Reference, EstimateType,
+// Status, DatedOn (YYYY-MM-DD) and Currency are required. ContactURL and ProjectURL
 // are resource URLs.
 type CreateOptions struct {
-	Contact string `json:"contact"`
-	Project string `json:"project,omitempty"`
+	ContactURL string `json:"contact"`
+	ProjectURL string `json:"project,omitempty"`
 	// EstimateType is Estimate, Quote or Proposal.
 	EstimateType string `json:"estimate_type"`
 	// Status is usually Draft. FreeAgent also documents Sent, Open, Approved,
@@ -113,8 +127,8 @@ type CreateOptions struct {
 // field. Use SetStatus to change the status, and CreateItem, UpdateItem and
 // DeleteItem to change line items.
 type UpdateOptions struct {
-	Contact                     *string      `json:"contact,omitempty"`
-	Project                     *string      `json:"project,omitempty"`
+	ContactURL                  *string      `json:"contact,omitempty"`
+	ProjectURL                  *string      `json:"project,omitempty"`
 	EstimateType                *string      `json:"estimate_type,omitempty"`
 	Reference                   *string      `json:"reference,omitempty"`
 	DatedOn                     *string      `json:"dated_on,omitempty"`

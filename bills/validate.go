@@ -13,7 +13,7 @@ var paymentReference = regexp.MustCompile(`^[A-Za-z0-9 ]{1,18}$`)
 
 func validateCreate(opts CreateOptions) error {
 	if err := validateFields(UpdateOptions{
-		Contact:          &opts.Contact,
+		ContactURL:       &opts.ContactURL,
 		Reference:        &opts.Reference,
 		PaymentReference: &opts.PaymentReference,
 		DatedOn:          &opts.DatedOn,
@@ -57,7 +57,7 @@ func validateAttachment(a *BillAttachment) error {
 }
 
 func validateNewItem(i int, item BillItemOptions) error {
-	if strings.TrimSpace(item.Category) == "" {
+	if strings.TrimSpace(item.CategoryURL) == "" {
 		return fmt.Errorf("bill item %d: category is required", i+1)
 	}
 	if strings.TrimSpace(item.TotalValue) == "" && strings.TrimSpace(item.TotalValueExTax) == "" {
@@ -75,7 +75,7 @@ func validateNewItem(i int, item BillItemOptions) error {
 }
 
 func validateFields(opts UpdateOptions) error {
-	if opts.Contact != nil && strings.TrimSpace(*opts.Contact) == "" {
+	if opts.ContactURL != nil && strings.TrimSpace(*opts.ContactURL) == "" {
 		return fmt.Errorf("bill contact is required")
 	}
 	if opts.Reference != nil && strings.TrimSpace(*opts.Reference) == "" {
@@ -114,10 +114,10 @@ func validateFields(opts UpdateOptions) error {
 }
 
 func validateUpdate(opts UpdateOptions) error {
-	if opts.Contact == nil && opts.Reference == nil && opts.PaymentReference == nil &&
+	if opts.ContactURL == nil && opts.Reference == nil && opts.PaymentReference == nil &&
 		opts.DatedOn == nil && opts.DueOn == nil && opts.Currency == nil &&
 		opts.ExchangeRate == nil && opts.InputTotalValuesIncTax == nil && opts.IsPaidByHirePurchase == nil &&
-		opts.ECStatus == nil && opts.Comments == nil && opts.Project == nil &&
+		opts.ECStatus == nil && opts.Comments == nil && opts.ProjectURL == nil &&
 		opts.PropertyURL == nil && opts.RebillType == nil && opts.RebillFactor == nil &&
 		opts.Recurring == nil && opts.RecurringEndDate == nil && opts.Attachment == nil &&
 		len(opts.BillItems) == 0 {
@@ -147,7 +147,7 @@ func validateUpdate(opts UpdateOptions) error {
 				return fmt.Errorf("bill item %d: deletion requires a URL", i+1)
 			}
 			if err := validateNewItem(i, BillItemOptions{
-				Category:              value(item.Category),
+				CategoryURL:           value(item.CategoryURL),
 				TotalValue:            value(item.TotalValue),
 				TotalValueExTax:       value(item.TotalValueExTax),
 				Unit:                  value(item.Unit),
@@ -167,7 +167,7 @@ func validateUpdate(opts UpdateOptions) error {
 			if onlyAction {
 				return fmt.Errorf("bill item %d: at least one change is required", i+1)
 			}
-			if item.Category != nil && strings.TrimSpace(*item.Category) == "" {
+			if item.CategoryURL != nil && strings.TrimSpace(*item.CategoryURL) == "" {
 				return fmt.Errorf("bill item %d: category cannot be blank", i+1)
 			}
 		case 1:

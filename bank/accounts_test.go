@@ -56,3 +56,15 @@ func TestGet(t *testing.T) {
 	}
 	testutil.CheckGETByIDErrors(t, Get, "/bank_accounts", "bank_account")
 }
+
+func TestAccountID(t *testing.T) {
+	resource := Account{URL: "https://api.freeagent.com/v2/bank_accounts/42"}
+	if id, err := resource.ID(); err != nil || id != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", id, err)
+	}
+	for _, rawURL := range []string{"", "/bank_accounts/0", "/bank_accounts/invalid"} {
+		if _, err := (Account{URL: rawURL}).ID(); err == nil {
+			t.Errorf("ID() accepted %q", rawURL)
+		}
+	}
+}

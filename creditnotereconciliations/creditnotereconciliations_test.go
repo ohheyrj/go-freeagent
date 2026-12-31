@@ -106,7 +106,7 @@ const minimal = `{"credit_note_reconciliation":{"gross_value":100,"invoice":"` +
 const full = `{"credit_note_reconciliation":{"gross_value":100,"invoice":"` + invoice + `","credit_note":"` + note + `","dated_on":"2020-06-29","currency":"GBP","exchange_rate":1.25}}`
 
 func TestCreateAndUpdate(t *testing.T) {
-	opts := CreateOptions{Invoice: invoice, CreditNote: note, GrossValue: "100", Currency: "GBP", ExchangeRate: "1.25", DatedOn: "2020-06-29"}
+	opts := CreateOptions{InvoiceURL: invoice, CreditNoteURL: note, GrossValue: "100", Currency: "GBP", ExchangeRate: "1.25", DatedOn: "2020-06-29"}
 	location := freeagent.DefaultBaseURL + path + "/43"
 	c := mockWrite(t, "POST", "", full, 201, `{"credit_note_reconciliation":`+item+`}`, location)
 	got, err := Create(t.Context(), c, opts)
@@ -114,12 +114,12 @@ func TestCreateAndUpdate(t *testing.T) {
 		t.Fatalf("Create = %+v, %v", got, err)
 	}
 	c = mockWrite(t, "POST", "", minimal, 201, "", location)
-	got, err = Create(t.Context(), c, CreateOptions{Invoice: invoice, CreditNote: note, GrossValue: "100"})
+	got, err = Create(t.Context(), c, CreateOptions{InvoiceURL: invoice, CreditNoteURL: note, GrossValue: "100"})
 	if err != nil || got != (CreditNoteReconciliation{URL: location}) {
 		t.Fatalf("Location-only Create = %+v, %v", got, err)
 	}
 	c = mockWrite(t, "PUT", "/42", full, 200, "", "")
-	if err := Update(t.Context(), c, "42", UpdateOptions{Invoice: &opts.Invoice, CreditNote: &opts.CreditNote, GrossValue: &opts.GrossValue, Currency: &opts.Currency, DatedOn: &opts.DatedOn, ExchangeRate: &opts.ExchangeRate}); err != nil {
+	if err := Update(t.Context(), c, "42", UpdateOptions{InvoiceURL: &opts.InvoiceURL, CreditNoteURL: &opts.CreditNoteURL, GrossValue: &opts.GrossValue, Currency: &opts.Currency, DatedOn: &opts.DatedOn, ExchangeRate: &opts.ExchangeRate}); err != nil {
 		t.Fatal(err)
 	}
 	zero := json.Number("0")
@@ -130,7 +130,7 @@ func TestCreateAndUpdate(t *testing.T) {
 }
 
 func TestWriteErrors(t *testing.T) {
-	opts := CreateOptions{Invoice: invoice, CreditNote: note, GrossValue: "100"}
+	opts := CreateOptions{InvoiceURL: invoice, CreditNoteURL: note, GrossValue: "100"}
 	for _, body := range []string{"", "{", "{}", `{"credit_note_reconciliation":null}`} {
 		if _, err := Create(t.Context(), mockWrite(t, "POST", "", minimal, 201, body, ""), opts); err == nil {
 			t.Errorf("accepted %q", body)
@@ -150,14 +150,14 @@ func TestWriteErrors(t *testing.T) {
 
 func TestWriteValidation(t *testing.T) {
 	c := testutil.NoRequests(t)
-	for _, opts := range []CreateOptions{{Invoice: invoice, CreditNote: note}, {GrossValue: "1", CreditNote: note, Invoice: " "}, {GrossValue: "1", Invoice: invoice}, {GrossValue: "1", Invoice: invoice, CreditNote: note, DatedOn: "bad"}} {
+	for _, opts := range []CreateOptions{{InvoiceURL: invoice, CreditNoteURL: note}, {GrossValue: "1", CreditNoteURL: note, InvoiceURL: " "}, {GrossValue: "1", InvoiceURL: invoice}, {GrossValue: "1", InvoiceURL: invoice, CreditNoteURL: note, DatedOn: "bad"}} {
 		if _, err := Create(t.Context(), c, opts); err == nil {
 			t.Errorf("accepted %+v", opts)
 		}
 	}
 	blank := " "
 	empty := json.Number("")
-	for _, opts := range []UpdateOptions{{}, {Invoice: &blank}, {CreditNote: &blank}, {GrossValue: &empty}, {ExchangeRate: &empty}, {DatedOn: &blank}} {
+	for _, opts := range []UpdateOptions{{}, {InvoiceURL: &blank}, {CreditNoteURL: &blank}, {GrossValue: &empty}, {ExchangeRate: &empty}, {DatedOn: &blank}} {
 		if err := Update(t.Context(), c, "42", opts); err == nil {
 			t.Errorf("accepted %+v", opts)
 		}
@@ -167,5 +167,16 @@ func TestWriteValidation(t *testing.T) {
 		if err := Update(t.Context(), c, id, UpdateOptions{Currency: &currency}); err == nil {
 			t.Errorf("accepted id %q", id)
 		}
+	}
+}
+
+func TestCreditNoteReconciliationID(t *testing.T) {
+	const base = "https://example.com/v2/credit_note_reconciliations/"
+	got, err := (CreditNoteReconciliation{URL: base + "42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", got, err)
+	}
+	if _, err := (CreditNoteReconciliation{URL: base + "invalid"}).ID(); err == nil {
+		t.Error("ID() accepted a nonnumeric ID")
 	}
 }

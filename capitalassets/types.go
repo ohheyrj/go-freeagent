@@ -1,5 +1,7 @@
 package capitalassets
 
+import "github.com/ohheyrj/go-freeagent/internal/validate"
+
 // Asset represents a capital asset. PurchasedOn and DisposedOn use YYYY-MM-DD.
 // AssetType is the type's display name, not its resource URL.
 type Asset struct {
@@ -14,6 +16,11 @@ type Asset struct {
 	CreatedAt           string               `json:"created_at"`
 	UpdatedAt           string               `json:"updated_at"`
 	History             []HistoryEvent       `json:"capital_asset_history,omitempty"`
+}
+
+// ID extracts the numeric ID from the capital asset's URL without an HTTP request.
+func (a Asset) ID() (string, error) {
+	return validate.IDFromURL("capital asset", a.URL)
 }
 
 // DepreciationProfile describes how and when depreciation is calculated.
@@ -55,4 +62,9 @@ type AssetType struct {
 	SystemDefault bool   `json:"system_default"`
 	CreatedAt     string `json:"created_at"`
 	UpdatedAt     string `json:"updated_at"`
+}
+
+// ID extracts the numeric ID from the capital asset type's URL without an HTTP request.
+func (a AssetType) ID() (string, error) {
+	return validate.IDFromURL("capital asset type", a.URL)
 }

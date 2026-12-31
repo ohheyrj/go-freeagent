@@ -9,8 +9,8 @@ import (
 	"github.com/ohheyrj/go-freeagent/internal/validate"
 )
 
-// PriceListItem describes a reusable invoice or estimate line. Category and
-// StockItem are resource URLs. CreatedAt and UpdatedAt are UTC timestamps.
+// PriceListItem describes a reusable invoice or estimate line. CategoryURL and
+// StockItemURL are resource URLs. CreatedAt and UpdatedAt are UTC timestamps.
 type PriceListItem struct {
 	URL                string      `json:"url"`
 	Code               string      `json:"code"`
@@ -21,8 +21,8 @@ type PriceListItem struct {
 	VATStatus          string      `json:"vat_status"`
 	SalesTaxRate       json.Number `json:"sales_tax_rate"`
 	SecondSalesTaxRate json.Number `json:"second_sales_tax_rate"`
-	Category           string      `json:"category"`
-	StockItem          string      `json:"stock_item"`
+	CategoryURL        string      `json:"category"`
+	StockItemURL       string      `json:"stock_item"`
 	CreatedAt          string      `json:"created_at"`
 	UpdatedAt          string      `json:"updated_at"`
 }
@@ -52,10 +52,10 @@ type CreateOptions struct {
 	SalesTaxRate string `json:"sales_tax_rate,omitempty"`
 	// SecondSalesTaxRate applies to Universal accounts only.
 	SecondSalesTaxRate string `json:"second_sales_tax_rate,omitempty"`
-	// Category is the income accounting category URL.
-	Category string `json:"category,omitempty"`
-	// StockItem is the stock item URL for an item of type Stock.
-	StockItem string `json:"stock_item,omitempty"`
+	// CategoryURL is the income accounting category URL.
+	CategoryURL string `json:"category,omitempty"`
+	// StockItemURL is the stock item URL for an item of type Stock.
+	StockItemURL string `json:"stock_item,omitempty"`
 }
 
 // UpdateOptions changes at least one field. Nil fields are unchanged.
@@ -69,8 +69,8 @@ type UpdateOptions struct {
 	VATStatus          *string `json:"vat_status,omitempty"`
 	SalesTaxRate       *string `json:"sales_tax_rate,omitempty"`
 	SecondSalesTaxRate *string `json:"second_sales_tax_rate,omitempty"`
-	Category           *string `json:"category,omitempty"`
-	StockItem          *string `json:"stock_item,omitempty"`
+	CategoryURL        *string `json:"category,omitempty"`
+	StockItemURL       *string `json:"stock_item,omitempty"`
 }
 
 var decimal = regexp.MustCompile(`^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$`)

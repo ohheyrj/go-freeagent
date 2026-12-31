@@ -36,7 +36,7 @@ func TestUpdateMixedItems(t *testing.T) {
 		return &http.Response{StatusCode: 200, Body: http.NoBody}, nil
 	})}}
 	err := Update(t.Context(), c, "42", UpdateOptions{Reference: new("REF100"), Comments: new(""), IsPaidByHirePurchase: new(false), BillItems: []UpdateBillItemOptions{
-		{URL: itemURL + "1", Description: new("Changed")}, {URL: itemURL + "2", Destroy: 1}, {Category: &category, TotalValueExTax: new("200.00")},
+		{URL: itemURL + "1", Description: new("Changed")}, {URL: itemURL + "2", Destroy: 1}, {CategoryURL: &category, TotalValueExTax: new("200.00")},
 	}})
 	if err != nil || calls != 1 {
 		t.Fatalf("got %v after %d requests", err, calls)
@@ -54,7 +54,7 @@ func TestInvalidUpdateDoesNotSend(t *testing.T) {
 		}
 	}
 	const u = freeagent.DefaultBaseURL + "/bill_items/1"
-	for _, item := range []UpdateBillItemOptions{{}, {Destroy: 1}, {URL: " "}, {URL: u}, {URL: u, Destroy: 2}, {URL: u, Destroy: 1, Description: new("oops")}, {URL: u, Category: new("")}, {Category: new("category")}} {
+	for _, item := range []UpdateBillItemOptions{{}, {Destroy: 1}, {URL: " "}, {URL: u}, {URL: u, Destroy: 2}, {URL: u, Destroy: 1, Description: new("oops")}, {URL: u, CategoryURL: new("")}, {CategoryURL: new("category")}} {
 		if err := Update(t.Context(), c, "1", UpdateOptions{BillItems: []UpdateBillItemOptions{item}}); err == nil {
 			t.Errorf("accepted %+v", item)
 		}
@@ -67,7 +67,7 @@ func TestUpdateDecimals(t *testing.T) {
 		for name, opts := range map[string]UpdateOptions{
 			"exchange_rate":                       {ExchangeRate: &n},
 			"rebill_factor":                       {RebillFactor: &n},
-			"new item sales_tax_rate":             {BillItems: []UpdateBillItemOptions{{Category: new("category"), TotalValue: new("10"), SalesTaxRate: &n}}},
+			"new item sales_tax_rate":             {BillItems: []UpdateBillItemOptions{{CategoryURL: new("category"), TotalValue: new("10"), SalesTaxRate: &n}}},
 			"existing item second_sales_tax_rate": {BillItems: []UpdateBillItemOptions{{URL: url, SecondSalesTaxRate: &n}}},
 		} {
 			if err := validateUpdate(opts); (err == nil) != (n == "0") {

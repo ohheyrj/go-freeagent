@@ -15,6 +15,7 @@ type APIError struct {
 	Body       string
 }
 
+// Error reports the HTTP status and method without exposing the URL or response body.
 func (e *APIError) Error() string {
 	return fmt.Sprintf("freeagent: api error %d %s (%s)", e.StatusCode, http.StatusText(e.StatusCode), e.Method)
 }
