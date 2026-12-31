@@ -22,11 +22,14 @@ func TestPost(t *testing.T) {
 		fail                 bool
 	}{
 		{"body wins", `{"item":{"url":"body","amount":9007199254740993}}`, "header", item{"body", 9007199254740993}, false},
-		{"fallback", `{"item":{"amount":42}}`, "header", item{"header", 42}, false},
+		{"fallback", `{"item":{"amount":42}}`, "header", item{freeagent.DefaultBaseURL + "/header", 42}, false},
+		{"absolute path", "", "/v2/items/123", item{freeagent.DefaultBaseURL + "/items/123", 0}, false},
+		{"invalid location", "", "/%zz", item{}, true},
+		{"ignore invalid fallback", `{"item":{"url":"body"}}`, "/%zz", item{"body", 0}, false},
 		{"fields only", `{"item":{"amount":42}}`, "", item{"", 42}, false},
-		{"empty", "", "header", item{"header", 0}, false},
-		{"whitespace", " \n", "header", item{"header", 0}, false},
-		{"null resource", `{"item":null}`, "header", item{"header", 0}, false},
+		{"empty", "", "header", item{freeagent.DefaultBaseURL + "/header", 0}, false},
+		{"whitespace", " \n", "header", item{freeagent.DefaultBaseURL + "/header", 0}, false},
+		{"null resource", `{"item":null}`, "header", item{freeagent.DefaultBaseURL + "/header", 0}, false},
 		{"no body", "", "", item{}, true},
 		{"missing", `{}`, "", item{}, true},
 		{"null", `{"item":null}`, "", item{}, true},

@@ -138,8 +138,9 @@ context. Do not retry a canceled write without checking whether it succeeded.
 
 When creating a bill, capital asset type, category, contact, estimate,
 estimate item, expense, draft invoice, journal set, property, timeslip or bank transaction explanation,
-the SDK uses the response URL first, then the `Location` header. If only the
-header is available, the result contains just the URL. The SDK does not fetch
+the SDK uses the response URL first, then the `Location` header. Relative
+locations resolve against the request URL. If only the header is available,
+the result contains just the URL. The SDK does not fetch
 the resource automatically. If the response is malformed or contains neither
 a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 
@@ -149,6 +150,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 - **API environment:** `Config.BaseURL` defaults to `https://api.freeagent.com/v2`.
   Use `https://api.sandbox.freeagent.com/v2` for the sandbox. Each client has its own prefix.
 - **HTTP:** `Config.HTTPClient` accepts a custom `*http.Client`. The default timeout is 30 seconds per request.
+- **Extra headers:** the client always sets `Authorization` from its current access token, including on retries. Custom headers cannot override it.
 - **Concurrency:** share a client across goroutines. Requests using the same credentials share a single refresh attempt and its result. Use `client.Tokens()` to read a consistent snapshot. Don’t copy a client after first use or modify its fields while it’s in use.
 - **IDs and URLs:** use `project.ID()` to extract an ID without a request. If a field expects a full URL, use `client.ResourceURL("/projects/17")`.
 

@@ -101,7 +101,7 @@ func TestCreate(t *testing.T) {
 		fail                 bool
 	}{
 		{"body", `{"sales_tax_period":{"url":"/sales_tax_periods/42","sales_tax_name":"GST"}}`, path + "/99", 201, SalesTaxPeriod{URL: path + "/42", SalesTaxName: "GST"}, false},
-		{"location", "", path + "/42", 201, SalesTaxPeriod{URL: path + "/42"}, false},
+		{"location", "", path + "/42", 201, SalesTaxPeriod{URL: "https://api.freeagent.com" + path + "/42"}, false},
 		{"missing", "{}", "", 201, SalesTaxPeriod{}, true},
 		{"malformed", "{", "", 201, SalesTaxPeriod{}, true},
 		{"forbidden", "", "", 403, SalesTaxPeriod{}, true},

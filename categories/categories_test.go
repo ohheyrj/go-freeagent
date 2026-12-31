@@ -83,7 +83,7 @@ func TestCreateResponses(t *testing.T) {
 			})}}
 			got, err := Create(t.Context(), c, opts)
 			if tc.location != "" {
-				if err != nil || got != (Category{URL: tc.location}) {
+				if err != nil || got != (Category{URL: "https://api.freeagent.com" + tc.location}) {
 					t.Errorf("Location fallback: %+v, %v", got, err)
 				}
 				return

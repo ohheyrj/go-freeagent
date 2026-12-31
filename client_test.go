@@ -70,7 +70,7 @@ func TestAPIRequestRefreshAndRetry(t *testing.T) {
 		return response(200, `{"id":42}`), nil
 	})}
 	var out struct{ ID int }
-	if err := c.APIRequest(t.Context(), "POST", "/items", map[string]string{"name": "sample"}, &out, map[string]string{"X-Example": "value"}); err != nil {
+	if err := c.APIRequest(t.Context(), "POST", "/items", map[string]string{"name": "sample"}, &out, map[string]string{"X-Example": "value", "authorization": "Bearer old"}); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 3 || out.ID != 42 || c.Tokens().RefreshToken != "rotated" {

@@ -75,7 +75,10 @@ func TestPaginateErrors(t *testing.T) {
 		name, path       string
 		failPage, status int
 	}{
-		{"invalid URL", "/%zz", 0, 0}, {"first request", "/items", 1, 500}, {"first response", "/items", 1, 200}, {"second request", "/items", 2, 500}, {"second response", "/items", 2, 200},
+		{"invalid URL", "/%zz", 0, 0},
+		{"malformed filter", "/items?contact=%ZZ&view=all", 0, 0},
+		{"invalid separator", "/items?contact=1;view=all", 0, 0},
+		{"first request", "/items", 1, 500}, {"first response", "/items", 1, 200}, {"second request", "/items", 2, 500}, {"second response", "/items", 2, 200},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			calls := 0

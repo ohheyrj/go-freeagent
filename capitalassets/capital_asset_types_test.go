@@ -87,7 +87,7 @@ func TestCreateType(t *testing.T) {
 	}
 	c = mockTypeWrite(t, http.MethodPost, http.StatusCreated, "", http.Header{"Location": {"/capital_asset_types/42"}})
 	got, err = CreateType(t.Context(), c, "Tools")
-	if err != nil || got != (AssetType{URL: "/capital_asset_types/42"}) {
+	if err != nil || got != (AssetType{URL: "https://api.freeagent.com/capital_asset_types/42"}) {
 		t.Errorf("Location fallback: %+v, %v", got, err)
 	}
 }

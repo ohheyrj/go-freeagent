@@ -95,6 +95,7 @@ func (c *Client) waitForRefresh(ctx context.Context, refresh *tokenRefresh) erro
 // configured API origin. Redirects must stay on that origin. A non-nil body is
 // encoded as JSON. The response body has already been read and closed.
 // Canceling ctx stops the request or its wait for a shared token refresh.
+// Extra headers cannot override the client's Authorization header.
 // With refresh credentials, a 401 triggers one refresh and retry. Non-success
 // HTTP responses are returned as an [APIError].
 // If saving refreshed tokens fails, the client keeps them in memory
@@ -168,7 +169,6 @@ func (c *Client) doRequest(ctx context.Context, method, path string, payload []b
 		if err != nil {
 			return nil, err
 		}
-		req.Header.Set("Authorization", "Bearer "+accessToken)
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("User-Agent", userAgent)
 		for _, headers := range extraHeaders {
@@ -176,6 +176,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, payload []b
 				req.Header.Set(k, v)
 			}
 		}
+		req.Header.Set("Authorization", "Bearer "+accessToken)
 		return c.doAuthenticated(req)
 	}
 

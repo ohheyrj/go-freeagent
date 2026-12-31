@@ -14,6 +14,7 @@ import (
 // requests 100 items per page and uses X-Total-Count to determine how many pages to fetch.
 // A missing, invalid or non-positive count returns only the first page. Pagination
 // stops at the first empty array. Extra headers are sent on every page request.
+// Invalid query parameters are rejected before sending any requests.
 // A missing, null or malformed collection is an error. On any error, including
 // context cancellation, no partial results are returned.
 func Paginate[T any](ctx context.Context, c *Client, basePath, jsonKey string, extraHeaders ...map[string]string) ([]T, error) {
@@ -22,7 +23,10 @@ func Paginate[T any](ctx context.Context, c *Client, basePath, jsonKey string, e
 	if err != nil {
 		return nil, err
 	}
-	q := u.Query()
+	q, err := url.ParseQuery(u.RawQuery)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pagination query: %w", err)
+	}
 	q.Set("per_page", strconv.Itoa(perPage))
 	var all []T
 	pages := 1

@@ -19,14 +19,14 @@ func Post[T any](ctx context.Context, c *freeagent.Client, endpoint, key string,
 	if err != nil {
 		return zero, fmt.Errorf("create %s: %w", key, err)
 	}
-	result, err := decode[T](body, key, strings.TrimSpace(resp.Header.Get("Location")))
+	result, err := decode[T](body, key, resp)
 	if err != nil {
 		return zero, fmt.Errorf("decode created %s: %w; check FreeAgent before retrying", key, err)
 	}
 	return result, nil
 }
 
-func decode[T any](body []byte, key, location string) (T, error) {
+func decode[T any](body []byte, key string, resp *http.Response) (T, error) {
 	var result T
 	var envelope map[string]json.RawMessage
 	if len(bytes.TrimSpace(body)) != 0 {
@@ -48,8 +48,12 @@ func decode[T any](body []byte, key, location string) (T, error) {
 		}
 	}
 	if strings.TrimSpace(url) == "" {
-		if location != "" {
-			fields["url"], _ = json.Marshal(location)
+		if location := strings.TrimSpace(resp.Header.Get("Location")); location != "" {
+			resolved, err := resp.Request.URL.Parse(location)
+			if err != nil {
+				return result, fmt.Errorf("invalid Location header: %w", err)
+			}
+			fields["url"], _ = json.Marshal(resolved.String())
 		} else if len(fields) == 0 || (len(fields) == 1 && fields["url"] != nil) {
 			return result, fmt.Errorf("missing %s in creation response", key)
 		}
