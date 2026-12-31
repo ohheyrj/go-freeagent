@@ -49,7 +49,7 @@ func validateCreate(opts CreateOptions) error {
 	if err := firstError(
 		checkOneOf("estimate status", &opts.Status, statuses),
 		validateFields(UpdateOptions{
-			Contact:      &opts.Contact,
+			ContactURL:   &opts.ContactURL,
 			EstimateType: &opts.EstimateType,
 			Reference:    &opts.Reference,
 			DatedOn:      &opts.DatedOn,
@@ -76,7 +76,7 @@ func validateUpdate(opts UpdateOptions) error {
 
 func validateFields(opts UpdateOptions) error {
 	if err := firstError(
-		checkRequired("estimate contact", opts.Contact),
+		checkRequired("estimate contact", opts.ContactURL),
 		checkRequired("estimate reference", opts.Reference),
 		checkRequired("estimate currency", opts.Currency),
 		checkOneOf("estimate_type", opts.EstimateType, estimateTypes),

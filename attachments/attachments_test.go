@@ -175,3 +175,13 @@ func TestGetContentCancelDownload(t *testing.T) {
 func TestDelete(t *testing.T) {
 	testutil.CheckDelete(t, Delete, "attachment ID", "42", "/attachments/42")
 }
+
+func TestAttachmentID(t *testing.T) {
+	got, err := (Attachment{URL: "https://example.test/v2/attachments/42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID = %q, %v", got, err)
+	}
+	if _, err := (Attachment{}).ID(); err == nil {
+		t.Error("accepted missing URL")
+	}
+}

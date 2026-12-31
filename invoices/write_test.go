@@ -98,7 +98,7 @@ func TestInvalidInvoiceWrites(t *testing.T) {
 	if err := SendEmail(t.Context(), c, "bad", EmailOptions{UseTemplate: true}); err == nil {
 		t.Error("accepted invalid email ID")
 	}
-	for i, opts := range []UpdateOptions{{}, {Contact: &bad}, {DatedOn: &bad}, {DueOn: &bad}, {PaymentTermsInDays: &neg}, {InvoiceItems: []InvoiceItemUpdate{{Destroy: 1}}}, {InvoiceItems: []InvoiceItemUpdate{{ID: 1, Destroy: 2}}}, {InvoiceItems: []InvoiceItemUpdate{{}}}} {
+	for i, opts := range []UpdateOptions{{}, {ContactURL: &bad}, {DatedOn: &bad}, {DueOn: &bad}, {PaymentTermsInDays: &neg}, {InvoiceItems: []InvoiceItemUpdate{{Destroy: 1}}}, {InvoiceItems: []InvoiceItemUpdate{{ID: 1, Destroy: 2}}}, {InvoiceItems: []InvoiceItemUpdate{{}}}} {
 		if err := Update(t.Context(), c, "7", opts); err == nil {
 			t.Errorf("accepted invalid update %d", i)
 		}

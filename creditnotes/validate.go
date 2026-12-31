@@ -9,7 +9,7 @@ import (
 )
 
 func validateCreate(opts CreateOptions) error {
-	fields := UpdateOptions{Contact: &opts.Contact, DatedOn: &opts.DatedOn, PaymentTermsInDays: &opts.PaymentTermsInDays}
+	fields := UpdateOptions{ContactURL: &opts.ContactURL, DatedOn: &opts.DatedOn, PaymentTermsInDays: &opts.PaymentTermsInDays}
 	if opts.DueOn != "" {
 		fields.DueOn = &opts.DueOn
 	}
@@ -68,7 +68,7 @@ func validateItemDecimals(item CreditNoteItemUpdate) error {
 }
 
 func validateFields(opts UpdateOptions) error {
-	if opts.Contact != nil && strings.TrimSpace(*opts.Contact) == "" {
+	if opts.ContactURL != nil && strings.TrimSpace(*opts.ContactURL) == "" {
 		return fmt.Errorf("credit note contact is required")
 	}
 	if opts.PaymentTermsInDays != nil && *opts.PaymentTermsInDays < 0 {

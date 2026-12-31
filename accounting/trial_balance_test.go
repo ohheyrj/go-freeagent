@@ -19,7 +19,7 @@ func TestGetTrialBalanceSummary(t *testing.T) {
 		"display_nominal_code":"750", "name":"Bank Account", "total":"-125.50"
 	}]}`
 	want := []TrialBalanceSummaryItem{{
-		Category: "https://api.freeagent.com/v2/categories/750-1", NominalCode: "750-1",
+		CategoryURL: "https://api.freeagent.com/v2/categories/750-1", NominalCode: "750-1",
 		DisplayNominalCode: "750", Name: "Bank Account", Total: "-125.50",
 	}}
 	for _, tc := range []struct {
@@ -130,7 +130,7 @@ func TestGetTrialBalanceOpeningBalances(t *testing.T) {
 		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"X-Total-Count": {"101"}}, Body: io.NopCloser(strings.NewReader(pages[calls-1]))}, nil
 	})}}
 	got, err := GetTrialBalanceOpeningBalances(t.Context(), c)
-	if err != nil || len(got) != 101 || got[0].Total != "1.00" || got[100].BankAccount != "/bank_accounts/10" || got[100].Total != "-100.00" {
+	if err != nil || len(got) != 101 || got[0].Total != "1.00" || got[100].BankAccountURL != "/bank_accounts/10" || got[100].Total != "-100.00" {
 		t.Fatalf("opening trial balance: %d rows, %v", len(got), err)
 	}
 	testutil.CheckGETErrors(t, GetTrialBalanceOpeningBalances, path+"?page=1&per_page=100", "trial_balance_summary")

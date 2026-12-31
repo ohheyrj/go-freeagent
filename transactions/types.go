@@ -1,21 +1,29 @@
 package transactions
 
-import "encoding/json"
+import (
+	"encoding/json"
 
-// Transaction describes an accounting entry. Category is a resource URL,
-// and DebitValue is negative for credits. SourceItemURL may be absent.
+	"github.com/ohheyrj/go-freeagent/internal/validate"
+)
+
+// Transaction describes an accounting entry. DebitValue is negative for credits. SourceItemURL may be absent.
 type Transaction struct {
 	URL                 string           `json:"url"`
 	DatedOn             string           `json:"dated_on"`
 	CreatedAt           string           `json:"created_at"`
 	UpdatedAt           string           `json:"updated_at"`
 	Description         string           `json:"description"`
-	Category            string           `json:"category"`
+	CategoryURL         string           `json:"category"`
 	CategoryName        string           `json:"category_name"`
 	NominalCode         string           `json:"nominal_code"`
 	DebitValue          json.Number      `json:"debit_value"`
 	SourceItemURL       string           `json:"source_item_url"`
 	ForeignCurrencyData *ForeignCurrency `json:"foreign_currency_data,omitempty"`
+}
+
+// ID extracts the internal numeric ID from the transaction's URL without an HTTP request.
+func (t Transaction) ID() (string, error) {
+	return validate.IDFromURL("transaction", t.URL)
 }
 
 // ForeignCurrency gives the signed amount in the original currency. FreeAgent

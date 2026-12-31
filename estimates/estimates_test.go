@@ -50,7 +50,7 @@ func wantEstimate() Estimate {
 
 func validEstimate() CreateOptions {
 	return CreateOptions{
-		Contact: freeagent.DefaultBaseURL + "/contacts/1", Reference: "001", EstimateType: "Quote",
+		ContactURL: freeagent.DefaultBaseURL + "/contacts/1", Reference: "001", EstimateType: "Quote",
 		Status: "Draft", DatedOn: "2026-01-01", Currency: "GBP",
 	}
 }
@@ -183,7 +183,7 @@ func TestCreate(t *testing.T) {
 
 	t.Run("all fields", func(t *testing.T) {
 		opts := validEstimate()
-		opts.Project = freeagent.DefaultBaseURL + "/projects/2"
+		opts.ProjectURL = freeagent.DefaultBaseURL + "/projects/2"
 		opts.Notes = "Notes"
 		opts.ClientContactName = "Jo"
 		opts.DiscountPercent = "0"
@@ -217,7 +217,7 @@ func TestCreateErrors(t *testing.T) {
 		want   string
 		change func(*CreateOptions)
 	}{
-		{"contact", func(o *CreateOptions) { o.Contact = " " }},
+		{"contact", func(o *CreateOptions) { o.ContactURL = " " }},
 		{"reference", func(o *CreateOptions) { o.Reference = "" }},
 		{"currency", func(o *CreateOptions) { o.Currency = "" }},
 		{"estimate_type", func(o *CreateOptions) { o.EstimateType = "" }},
@@ -263,10 +263,10 @@ func TestUpdate(t *testing.T) {
 		{"one field", `{"reference":"002"}`, UpdateOptions{Reference: new("002")}},
 		{"explicit zero values",
 			`{"project":"","notes":"","client_contact_name":"","discount_percent":0,"ec_status":"","place_of_supply":"","include_sales_tax_on_total_value":false}`,
-			UpdateOptions{Project: new(""), Notes: new(""), ClientContactName: new(""), DiscountPercent: new(json.Number("0")),
+			UpdateOptions{ProjectURL: new(""), Notes: new(""), ClientContactName: new(""), DiscountPercent: new(json.Number("0")),
 				ECStatus: new(""), PlaceOfSupply: new(""), IncludeSalesTaxOnTotalValue: new(false)}},
 		{"other fields", `{"contact":"https://api.freeagent.com/v2/contacts/1","estimate_type":"Proposal","dated_on":"2026-01-02","currency":"EUR"}`,
-			UpdateOptions{Contact: new(freeagent.DefaultBaseURL + "/contacts/1"), EstimateType: new("Proposal"), DatedOn: new("2026-01-02"), Currency: new("EUR")}},
+			UpdateOptions{ContactURL: new(freeagent.DefaultBaseURL + "/contacts/1"), EstimateType: new("Proposal"), DatedOn: new("2026-01-02"), Currency: new("EUR")}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := mock(t, http.MethodPut, "/estimates/42", `{"estimate":`+tc.payload+`}`, http.StatusOK, "", "")
@@ -283,7 +283,7 @@ func TestUpdateErrors(t *testing.T) {
 		opts UpdateOptions
 	}{
 		{"at least one", UpdateOptions{}},
-		{"contact", UpdateOptions{Contact: new("")}},
+		{"contact", UpdateOptions{ContactURL: new("")}},
 		{"reference", UpdateOptions{Reference: new(" ")}},
 		{"currency", UpdateOptions{Currency: new("")}},
 		{"estimate_type", UpdateOptions{EstimateType: new("")}},
@@ -325,4 +325,26 @@ func TestDuplicate(t *testing.T) {
 		_, err := Duplicate(t.Context(), c, "42")
 		return err
 	})
+}
+
+func TestEstimateID(t *testing.T) {
+	const base = "https://api.freeagent.com/v2/estimates/"
+	id, err := (Estimate{URL: base + "42"}).ID()
+	if err != nil || id != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", id, err)
+	}
+	if _, err := (Estimate{URL: base + "invalid"}).ID(); err == nil {
+		t.Fatal("ID() accepted a non-numeric ID")
+	}
+}
+
+func TestEstimateItemID(t *testing.T) {
+	const base = "https://api.freeagent.com/v2/estimate_items/"
+	id, err := (EstimateItem{URL: base + "42"}).ID()
+	if err != nil || id != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", id, err)
+	}
+	if _, err := (EstimateItem{URL: base + "invalid"}).ID(); err == nil {
+		t.Fatal("ID() accepted a non-numeric ID")
+	}
 }

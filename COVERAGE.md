@@ -469,7 +469,7 @@ individual limitations.
 | `GET /notes` | `notes.List` | List all notes for a contact or project |
 | `GET /notes/:id` | `notes.Get` | Get a single note |
 | `POST /notes` | `notes.Create` | Create a note for a contact or project |
-| `PUT /notes/:id` | `notes.Update` | Update a note |
+| `PUT /notes/:id` | `notes.Update` | Replaces the note text and returns the updated note. |
 | `DELETE /notes/:id` | `notes.Delete` | Delete a note |
 
 </details>
@@ -643,7 +643,7 @@ individual limitations.
 | `GET /timeslips` | `timeslips.List` | Supports view, user, project, task, and date filters. |
 | `GET /timeslips/:id` | `timeslips.Get` | Fetches one time entry by internal numeric ID. |
 | `POST /timeslips` | `timeslips.Create` | Creates a time entry. |
-| `PUT /timeslips/:id` | `timeslips.Update` | Updates only the specified fields. |
+| `PUT /timeslips/:id` | `timeslips.Update` | Updates supplied fields and returns the timeslip if present, or a zero value on empty success. |
 | `DELETE /timeslips/:id` | `timeslips.Delete` | Deletes a time entry. |
 | `POST /timeslips/:id/timer` | `timeslips.StartTimer` | Starts the timer and returns the updated time entry. |
 | `DELETE /timeslips/:id/timer` | `timeslips.StopTimer` | Stops the timer and returns the updated time entry. |

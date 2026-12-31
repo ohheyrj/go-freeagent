@@ -27,6 +27,18 @@ func expenseResponse(status int, body string) *http.Response {
 	return &http.Response{StatusCode: status, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body))}
 }
 
+func TestExpenseID(t *testing.T) {
+	e := Expense{ExpenseURL: freeagent.DefaultBaseURL + "/expenses/42"}
+	if id, err := e.ID(); err != nil || id != "42" {
+		t.Fatalf("ID = %q, %v; want 42, nil", id, err)
+	}
+	for _, raw := range []string{"", "/expenses/invalid", "/expenses/0", "%zz"} {
+		if id, err := (Expense{ExpenseURL: raw}).ID(); err == nil {
+			t.Errorf("ID for %q = %q; want error", raw, id)
+		}
+	}
+}
+
 func TestList(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
@@ -136,7 +148,7 @@ func TestCreate(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			opts := CreateOptions{
-				ExpenseFields: ExpenseFields{UserURL: freeagent.DefaultBaseURL + "/users/1", Category: freeagent.DefaultBaseURL + "/categories/285", DatedOn: "2026-12-01", Description: "Train ticket", GrossValue: "-25.00"},
+				ExpenseFields: ExpenseFields{UserURL: freeagent.DefaultBaseURL + "/users/1", CategoryURL: freeagent.DefaultBaseURL + "/categories/285", DatedOn: "2026-12-01", Description: "Train ticket", GrossValue: "-25.00"},
 				Attachment:    tc.attachment, FileURL: tc.fileURL,
 			}
 			client := expenseTestClient(func(req *http.Request) *http.Response {
@@ -148,7 +160,7 @@ func TestCreate(t *testing.T) {
 					t.Fatal(err)
 				}
 				fields := map[string]any{
-					"user": opts.UserURL, "category": opts.Category, "dated_on": opts.DatedOn,
+					"user": opts.UserURL, "category": opts.CategoryURL, "dated_on": opts.DatedOn,
 					"description": opts.Description, "gross_value": -25.0, "have_vat_receipt": false,
 				}
 				if tc.attachment != nil {
@@ -337,7 +349,7 @@ func TestUpdatePreservesAPIError(t *testing.T) {
 	client := expenseTestClient(func(*http.Request) *http.Response {
 		return expenseResponse(http.StatusUnprocessableEntity, `{"errors":[{"message":"Invalid category"}]}`)
 	})
-	err := Update(t.Context(), client, "42", UpdateOptions{Category: new("/categories/999")})
+	err := Update(t.Context(), client, "42", UpdateOptions{CategoryURL: new("/categories/999")})
 	var apiErr *freeagent.APIError
 	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusUnprocessableEntity || apiErr.Method != http.MethodPut {
 		t.Fatalf("expected HTTP 422 PUT APIError, got %v", err)

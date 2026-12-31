@@ -49,7 +49,7 @@ func List(ctx context.Context, c *freeagent.Client, opts ListOptions) ([]Invoice
 }
 
 func validateCreate(opts CreateOptions) error {
-	if strings.TrimSpace(opts.Contact) == "" {
+	if strings.TrimSpace(opts.ContactURL) == "" {
 		return fmt.Errorf("invoice contact is required")
 	}
 	if _, err := time.Parse(time.DateOnly, opts.DatedOn); err != nil {
@@ -62,6 +62,12 @@ func validateCreate(opts CreateOptions) error {
 	}
 	if opts.PaymentTermsInDays < 0 {
 		return fmt.Errorf("invoice payment terms must be zero or greater")
+	}
+	if g := opts.IncludeExpenses; g != nil && *g != ExpensesSingleLine && *g != ExpensesSeparateLines {
+		return fmt.Errorf("invalid include_expenses %q", *g)
+	}
+	if g := opts.IncludeEstimates; g != nil && *g != EstimatesSingleLine && *g != EstimatesSeparateLines {
+		return fmt.Errorf("invalid include_estimates %q", *g)
 	}
 	for i, item := range opts.InvoiceItems {
 		if err := validateInvoiceItem(InvoiceItemUpdate{Description: &item.Description, ItemType: &item.ItemType, StockItemURL: &item.StockItemURL, Price: &item.Price}); err != nil {
@@ -147,7 +153,7 @@ func validateUpdate(opts UpdateOptions) error {
 	if reflect.ValueOf(opts).IsZero() {
 		return fmt.Errorf("at least one invoice field must be provided")
 	}
-	if opts.Contact != nil && strings.TrimSpace(*opts.Contact) == "" {
+	if opts.ContactURL != nil && strings.TrimSpace(*opts.ContactURL) == "" {
 		return fmt.Errorf("invoice contact is required")
 	}
 	if opts.DatedOn != nil {

@@ -61,3 +61,23 @@ func TestErrors(t *testing.T) {
 	}, listPath, "tracking_groups")
 	testutil.CheckGETByIDErrors(t, Get, "/tracking_groups", "tracking_group")
 }
+
+func TestTrackingGroupID(t *testing.T) {
+	got, err := (TrackingGroup{URL: "https://example.test/v2/trackinggroups/42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID = %q, %v", got, err)
+	}
+	if _, err := (TrackingGroup{}).ID(); err == nil {
+		t.Error("accepted missing URL")
+	}
+}
+
+func TestTrackingGroupLabelID(t *testing.T) {
+	got, err := (TrackingGroupLabel{URL: "https://example.test/v2/trackinggroups/42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID = %q, %v", got, err)
+	}
+	if _, err := (TrackingGroupLabel{}).ID(); err == nil {
+		t.Error("accepted missing URL")
+	}
+}

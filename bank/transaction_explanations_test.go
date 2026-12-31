@@ -569,3 +569,15 @@ func TestBankListRejectsInvalidIDs(t *testing.T) {
 func TestDeleteAllTransactionExplanationAttachments(t *testing.T) {
 	testutil.CheckDelete(t, DeleteAllTransactionExplanationAttachments, "explanation ID", "42", "/bank_transaction_explanations/42/attachments")
 }
+
+func TestTransactionExplanationID(t *testing.T) {
+	resource := TransactionExplanation{URL: "https://api.freeagent.com/v2/bank_transaction_explanations/42"}
+	if id, err := resource.ID(); err != nil || id != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", id, err)
+	}
+	for _, rawURL := range []string{"", "/bank_transaction_explanations/0", "/bank_transaction_explanations/invalid"} {
+		if _, err := (TransactionExplanation{URL: rawURL}).ID(); err == nil {
+			t.Errorf("ID() accepted %q", rawURL)
+		}
+	}
+}

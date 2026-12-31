@@ -1,6 +1,10 @@
 package bills
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
+)
 
 // Bill describes a supplier bill or refund. Dates use YYYY-MM-DD and monetary
 // amounts are decimal strings. List responses may omit BillItems.
@@ -50,6 +54,11 @@ type Bill struct {
 	BillItems  []BillItem  `json:"bill_items,omitempty"`
 }
 
+// ID returns the numeric bill ID from its resource URL.
+func (b Bill) ID() (string, error) {
+	return validate.IDFromURL("bill", b.URL)
+}
+
 // BillItem describes a single line of a bill, including its category and taxes.
 type BillItem struct {
 	URL             string `json:"url"`
@@ -77,6 +86,11 @@ type BillItem struct {
 	CapitalAssetURL       string `json:"capital_asset,omitempty"`
 	// Deprecated: Use CapitalAssetURL to fetch the asset's depreciation profile.
 	DepreciationSchedule string `json:"depreciation_schedule,omitempty"`
+}
+
+// ID returns the numeric bill item ID from its resource URL.
+func (i BillItem) ID() (string, error) {
+	return validate.IDFromURL("bill item", i.URL)
 }
 
 // Attachment describes a bill's attached file and its temporary download URL.
@@ -108,11 +122,11 @@ type ListOptions struct {
 	ProjectID string // Internal numeric project ID, not a URL
 }
 
-// CreateOptions describes a supplier bill. Contact and Project are resource URLs.
+// CreateOptions describes a supplier bill. ContactURL and ProjectURL are resource URLs.
 // DatedOn, DueOn and RecurringEndDate use YYYY-MM-DD. A nil InputTotalValuesIncTax
 // leaves the currency-dependent default to FreeAgent.
 type CreateOptions struct {
-	Contact                string            `json:"contact"`
+	ContactURL             string            `json:"contact"`
 	Reference              string            `json:"reference"`
 	PaymentReference       string            `json:"payment_reference,omitempty"`
 	DatedOn                string            `json:"dated_on"`
@@ -123,7 +137,7 @@ type CreateOptions struct {
 	IsPaidByHirePurchase   bool              `json:"is_paid_by_hire_purchase,omitempty"`
 	ECStatus               string            `json:"ec_status,omitempty"`
 	Comments               string            `json:"comments,omitempty"`
-	Project                string            `json:"project,omitempty"`
+	ProjectURL             string            `json:"project,omitempty"`
 	PropertyURL            string            `json:"property,omitempty"`
 	RebillType             string            `json:"rebill_type,omitempty"`
 	RebillFactor           json.Number       `json:"rebill_factor,omitempty"`
@@ -136,7 +150,7 @@ type CreateOptions struct {
 // BillItemOptions describes a bill line. Supply a category URL and a decimal
 // amount in TotalValue (including tax) or TotalValueExTax (excluding tax).
 type BillItemOptions struct {
-	Category              string      `json:"category"`
+	CategoryURL           string      `json:"category"`
 	Description           string      `json:"description,omitempty"`
 	TotalValue            string      `json:"total_value,omitempty"`
 	TotalValueExTax       string      `json:"total_value_ex_tax,omitempty"`
@@ -165,7 +179,7 @@ type BillAttachment struct {
 // unchanged. Use a pointer to an empty string to clear an optional text field.
 // BillItems contains individual changes, not a replacement list.
 type UpdateOptions struct {
-	Contact                *string                 `json:"contact,omitempty"`
+	ContactURL             *string                 `json:"contact,omitempty"`
 	Reference              *string                 `json:"reference,omitempty"`
 	PaymentReference       *string                 `json:"payment_reference,omitempty"`
 	DatedOn                *string                 `json:"dated_on,omitempty"`
@@ -176,7 +190,7 @@ type UpdateOptions struct {
 	IsPaidByHirePurchase   *bool                   `json:"is_paid_by_hire_purchase,omitempty"`
 	ECStatus               *string                 `json:"ec_status,omitempty"`
 	Comments               *string                 `json:"comments,omitempty"`
-	Project                *string                 `json:"project,omitempty"`
+	ProjectURL             *string                 `json:"project,omitempty"`
 	PropertyURL            *string                 `json:"property,omitempty"`
 	RebillType             *string                 `json:"rebill_type,omitempty"`
 	RebillFactor           *json.Number            `json:"rebill_factor,omitempty"`
@@ -192,7 +206,7 @@ type UpdateOptions struct {
 type UpdateBillItemOptions struct {
 	URL                   string       `json:"url"`
 	Destroy               int          `json:"_destroy,omitempty"`
-	Category              *string      `json:"category,omitempty"`
+	CategoryURL           *string      `json:"category,omitempty"`
 	Description           *string      `json:"description,omitempty"`
 	TotalValue            *string      `json:"total_value,omitempty"`
 	TotalValueExTax       *string      `json:"total_value_ex_tax,omitempty"`

@@ -55,3 +55,25 @@ func TestListInvalidOptions(t *testing.T) {
 		}
 	}
 }
+
+func TestCreditNoteID(t *testing.T) {
+	const base = "https://example.com/v2/credit_notes/"
+	got, err := (CreditNote{URL: base + "42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", got, err)
+	}
+	if _, err := (CreditNote{URL: base + "invalid"}).ID(); err == nil {
+		t.Error("ID() accepted a nonnumeric ID")
+	}
+}
+
+func TestCreditNoteItemID(t *testing.T) {
+	const base = "https://example.com/v2/credit_note_items/"
+	got, err := (CreditNoteItem{URL: base + "42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", got, err)
+	}
+	if _, err := (CreditNoteItem{URL: base + "invalid"}).ID(); err == nil {
+		t.Error("ID() accepted a nonnumeric ID")
+	}
+}

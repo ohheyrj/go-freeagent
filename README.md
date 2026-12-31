@@ -195,6 +195,22 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [transactions](transactions/) | List accounting transactions by date and nominal code, or retrieve one by ID |
 | [users](users/) | List, retrieve, create, update and delete users; retrieve and update the authenticated profile |
 
+### Choosing IDs, URLs and update results
+
+Pass a positive numeric ID as a string to parameters such as `contactID`, not
+an invoice reference or a full URL. Category operations use nominal codes instead.
+For fields that take resource URLs, use the URL returned by FreeAgent or build it
+with `client.ResourceURL`. For example, `bills.ListOptions.ContactID` takes `"7"`,
+whereas `bills.CreateOptions.ContactURL` takes `client.ResourceURL("/contacts/7")`.
+
+Most `Update` functions return only an error. They do not follow a successful
+write with a GET. Call `Get` explicitly if you need the saved resource.
+
+| Exceptions | Successful result |
+| --- | --- |
+| `categories.Update`, `notes.Update`, `properties.Update` | The updated resource from the response. |
+| `timeslips.Update` | The returned timeslip if present, or `timeslips.Timeslip{}` for an empty response. |
+
 ### Updating financial fields
 
 For `*json.Number` update fields, use `nil` to leave a value unchanged or
@@ -289,7 +305,7 @@ Listing senders does not send an email.
 
 ```go
 estimate, err := estimates.Create(ctx, client, estimates.CreateOptions{
-    Contact:      client.ResourceURL("/contacts/42"),
+    ContactURL:   client.ResourceURL("/contacts/42"),
     EstimateType: "Quote",
     Status:       "Draft",
     Reference:    "Q-001",
@@ -365,7 +381,8 @@ read-only bank account and stock item balances.
 ### Contact and project notes
 
 Pass exactly one numeric parent ID to `notes.List` or `notes.Create`. Use the
-note's own ID for `notes.Get`, `notes.Update` and `notes.Delete`.
+note's own ID for `notes.Get`, `notes.Update` and `notes.Delete`. `notes.Update`
+returns the saved note directly, without a second request.
 
 ```go
 entries, err := notes.List(ctx, client, notes.Parent{ProjectID: "42"})
@@ -487,7 +504,7 @@ payment is due on receipt. For example, to credit a service charge:
 
 ```go
 note, err := creditnotes.Create(ctx, client, creditnotes.CreateOptions{
-    Contact: client.ResourceURL("/contacts/7"),
+    ContactURL: client.ResourceURL("/contacts/7"),
     DatedOn: "2026-12-01",
     CreditNoteItems: []creditnotes.CreateItemOptions{
         {Description: "Service credit", Quantity: "1", Price: "-25.00"},
@@ -675,6 +692,40 @@ fetch subsequent pages. A missing or invalid count returns only the first page.
 An empty array ends pagination. A missing, null or malformed collection on any
 page returns an error and no partial results.
 
+## Migrating to explicit resource URLs and typed invoice options
+
+These changes break Go source compatibility. The JSON field names are unchanged.
+Update struct literals and field access, including promoted fields on embedded types.
+
+| Package and types | Field renames |
+| --- | --- |
+| `bills`, `creditnotes`, `estimates`, `invoices`: `CreateOptions` and `UpdateOptions` | `Contact` → `ContactURL`, `Project` → `ProjectURL` |
+| `bills.BillItemOptions`, `bills.UpdateBillItemOptions`, `expenses.ExpenseFields`, `expenses.UpdateOptions`, `transactions.Transaction` | `Category` → `CategoryURL` |
+| `pricelistitems.PriceListItem`, `pricelistitems.CreateOptions`, `pricelistitems.UpdateOptions` | `Category` → `CategoryURL`, `StockItem` → `StockItemURL` |
+| `creditnotereconciliations.CreateOptions` and `UpdateOptions` | `Invoice` → `InvoiceURL`, `CreditNote` → `CreditNoteURL` |
+| `accounting.TrialBalanceSummaryItem` | `BankAccount` → `BankAccountURL`, `Category` → `CategoryURL` |
+| `bank.Transaction`, `bankfeeds.Feed` | `BankAccount` → `BankAccountURL` |
+| `hirepurchases.HirePurchase` | `Bill` → `BillURL` |
+
+`notes.Update` now returns `(notes.Note, error)`. Replace `err := notes.Update(...)`
+with `saved, err := notes.Update(...)` or `_, err := notes.Update(...)`. A successful
+HTTP response without a `note` object now produces a decoding error. Check the
+note before retrying a write.
+
+For `invoices.CreateOptions`, replace untyped grouping values with pointers to
+`invoices.ExpenseGrouping` and `invoices.EstimateGrouping`. Leave either pointer
+nil to send JSON `null`. Choose `ExpensesSingleLine` or `ExpensesSeparateLines`
+for expenses and `EstimatesSingleLine` or `EstimatesSeparateLines` for estimates:
+
+```go
+opts.IncludeExpenses = new(invoices.ExpensesSeparateLines)
+opts.IncludeEstimates = new(invoices.EstimatesSingleLine)
+```
+
+On resources with numeric URLs, methods such as `invoice.ID()` now return
+`(string, error)` without a network request. Use the returned ID, not the
+invoice reference, for operations such as `invoices.Get`.
+
 ## Migrating from the combined CLI and SDK
 
 - Import `github.com/ohheyrj/go-freeagent` instead of the old `/freeagent` subpackage.
@@ -703,6 +754,28 @@ Resource reads now report missing or null response envelopes as errors rather
 than returning zero values.
 
 ## Development
+
+### SDK conventions
+
+- Put operations in resource packages. Use `List`, `Get`, `Create`, `Update` and
+  `Delete` where applicable, with `context.Context` and `*freeagent.Client` first.
+- For new fields, use `ID` for an internal identifier and `URL` for a resource
+  URL. Keep existing field names compatible. Use `internal/validate` for input
+  checks and `internal/endpoint` for paths relative to the configured API prefix.
+- Keep response models separate from write options. Use `CreateOptions` for
+  creation and pointer fields in `UpdateOptions` when omission differs from a
+  zero value. Preserve decimal precision: use `json.Number` for numeric values
+  and `string` for fields sent as decimal strings. See [financial fields](#updating-financial-fields).
+- For new operations, decode a resource when the API guarantees one. Otherwise
+  return `error` and avoid implicit follow-up requests. Test the documented
+  status, response envelope and any supported empty responses.
+- Wrap errors with `%w` when adding context so callers can use `errors.Is` and
+  `errors.As`. Do not include private response bodies in error messages.
+- Document exported declarations and any unusual defaults. Add mocked HTTP
+  tests for request paths, payloads, invalid inputs and API errors. Keep the
+  [endpoint inventory](COVERAGE.md) in sync with the exported operations.
+
+### Local checks
 
 ```sh
 go test -race ./...

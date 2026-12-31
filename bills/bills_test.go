@@ -133,3 +133,25 @@ func TestBillAPIErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestBillID(t *testing.T) {
+	const base = "https://api.freeagent.com/v2/bills/"
+	id, err := (Bill{URL: base + "42"}).ID()
+	if err != nil || id != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", id, err)
+	}
+	if _, err := (Bill{URL: base + "invalid"}).ID(); err == nil {
+		t.Fatal("ID() accepted a non-numeric ID")
+	}
+}
+
+func TestBillItemID(t *testing.T) {
+	const base = "https://api.freeagent.com/v2/bill_items/"
+	id, err := (BillItem{URL: base + "42"}).ID()
+	if err != nil || id != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", id, err)
+	}
+	if _, err := (BillItem{URL: base + "invalid"}).ID(); err == nil {
+		t.Fatal("ID() accepted a non-numeric ID")
+	}
+}

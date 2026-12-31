@@ -66,7 +66,7 @@ func TestGet(t *testing.T) {
 	want := Transaction{
 		URL: "/accounting/transactions/42", DatedOn: "2023-01-02", Description: "Sale",
 		CreatedAt: "2023-04-20T10:12:44Z", UpdatedAt: "2023-04-21T10:12:44Z",
-		Category: "/categories/750", CategoryName: "Bank Account", NominalCode: "750-1",
+		CategoryURL: "/categories/750", CategoryName: "Bank Account", NominalCode: "750-1",
 		DebitValue: "30.00", SourceItemURL: "/bank_transaction_explanations/1",
 	}
 	if err != nil || got != want {
@@ -87,4 +87,16 @@ func TestErrors(t *testing.T) {
 		return List(ctx, c, ListOptions{})
 	}, listPath, "transactions")
 	testutil.CheckGETByIDErrors(t, Get, "/accounting/transactions", "transaction")
+}
+
+func TestTransactionID(t *testing.T) {
+	resource := Transaction{URL: "https://api.freeagent.com/v2/accounting/transactions/42"}
+	if id, err := resource.ID(); err != nil || id != "42" {
+		t.Fatalf("ID() = %q, %v; want 42, nil", id, err)
+	}
+	for _, rawURL := range []string{"", "/accounting/transactions/0", "/accounting/transactions/invalid"} {
+		if _, err := (Transaction{URL: rawURL}).ID(); err == nil {
+			t.Errorf("ID() accepted %q", rawURL)
+		}
+	}
 }

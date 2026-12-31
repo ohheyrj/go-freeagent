@@ -86,3 +86,23 @@ func TestGetWithHistory(t *testing.T) {
 		t.Errorf("history: %+v", got.History)
 	}
 }
+
+func TestAssetID(t *testing.T) {
+	got, err := (Asset{URL: "https://example.test/v2/capitalassets/42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID = %q, %v", got, err)
+	}
+	if _, err := (Asset{}).ID(); err == nil {
+		t.Error("accepted missing URL")
+	}
+}
+
+func TestAssetTypeID(t *testing.T) {
+	got, err := (AssetType{URL: "https://example.test/v2/capitalassets/42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID = %q, %v", got, err)
+	}
+	if _, err := (AssetType{}).ID(); err == nil {
+		t.Error("accepted missing URL")
+	}
+}

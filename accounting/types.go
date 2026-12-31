@@ -66,10 +66,10 @@ type ProfitAndLossSummary struct {
 
 // TrialBalanceSummaryItem is an account row in the trial balance. Total is a
 // signed decimal string; DisplayNominalCode is the human-readable account code.
-// BankAccount is the resource URL for a bank account row, when present.
+// CategoryURL identifies the category. BankAccountURL is present for bank account rows.
 type TrialBalanceSummaryItem struct {
-	BankAccount        string `json:"bank_account,omitempty"`
-	Category           string `json:"category"`
+	BankAccountURL     string `json:"bank_account,omitempty"`
+	CategoryURL        string `json:"category"`
 	NominalCode        string `json:"nominal_code"`
 	DisplayNominalCode string `json:"display_nominal_code"`
 	Name               string `json:"name"`

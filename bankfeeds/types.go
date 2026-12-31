@@ -2,13 +2,13 @@ package bankfeeds
 
 import "github.com/ohheyrj/go-freeagent/internal/validate"
 
-// Feed describes a bank feed and its connection status. BankAccount is the
+// Feed describes a bank feed and its connection status. BankAccountURL is the
 // destination account's URL. FeedType is "api" or "open_banking".
 // SCAExpiresAt is the Strong Customer Authentication expiry timestamp, when
 // provided for an API feed. It may be in the past.
 type Feed struct {
 	URL             string `json:"url"`
-	BankAccount     string `json:"bank_account"`
+	BankAccountURL  string `json:"bank_account"`
 	State           string `json:"state"`
 	CreatedAt       string `json:"created_at"`
 	UpdatedAt       string `json:"updated_at"`

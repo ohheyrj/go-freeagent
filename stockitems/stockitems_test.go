@@ -52,3 +52,13 @@ func TestErrors(t *testing.T) {
 	}, listPath, "stock_items")
 	testutil.CheckGETByIDErrors(t, Get, "/stock_items", "stock_item")
 }
+
+func TestStockItemID(t *testing.T) {
+	got, err := (StockItem{URL: "https://example.test/v2/stockitems/42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID = %q, %v", got, err)
+	}
+	if _, err := (StockItem{}).ID(); err == nil {
+		t.Error("accepted missing URL")
+	}
+}

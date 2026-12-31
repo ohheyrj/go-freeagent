@@ -6,7 +6,6 @@ package notes
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"net/url"
 	"strings"
 
@@ -96,18 +95,20 @@ func Create(ctx context.Context, c *freeagent.Client, parent Parent, text string
 }
 
 // Update replaces the text of a note by positive numeric ID. Text must not be blank.
-func Update(ctx context.Context, c *freeagent.Client, noteID, text string) error {
+// It returns the updated note from FreeAgent's response.
+func Update(ctx context.Context, c *freeagent.Client, noteID, text string) (Note, error) {
 	if err := validate.ID("note", noteID); err != nil {
-		return err
+		return Note{}, err
 	}
 	body, err := payload(text)
 	if err != nil {
-		return err
+		return Note{}, err
 	}
-	if err := c.APIRequest(ctx, http.MethodPut, endpoint.Notes+"/"+noteID, body, nil); err != nil {
-		return fmt.Errorf("update note: %w", err)
+	n, err := response.Put[Note](ctx, c, endpoint.Notes+"/"+noteID, "note", body)
+	if err != nil {
+		return Note{}, fmt.Errorf("update note: %w", err)
 	}
-	return nil
+	return n, nil
 }
 
 // Delete removes a note by its positive numeric ID.

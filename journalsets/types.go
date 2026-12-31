@@ -1,5 +1,7 @@
 package journalsets
 
+import "github.com/ohheyrj/go-freeagent/internal/validate"
+
 // Set is a journal set. DatedOn uses YYYY-MM-DD and is absent for opening
 // balances. BankAccounts and StockItems are read-only opening balances.
 type Set struct {
@@ -11,6 +13,11 @@ type Set struct {
 	JournalEntries []Entry          `json:"journal_entries"`
 	BankAccounts   []OpeningBalance `json:"bank_accounts,omitempty"`
 	StockItems     []OpeningBalance `json:"stock_items,omitempty"`
+}
+
+// ID extracts the numeric ID from the journal set's URL without an HTTP request.
+func (s Set) ID() (string, error) {
+	return validate.IDFromURL("journal set", s.URL)
 }
 
 // OpeningBalance is a bank account or stock item's signed opening balance.
@@ -34,6 +41,11 @@ type Entry struct {
 	BankAccountURL        string `json:"bank_account,omitempty"`
 	PropertyURL           string `json:"property,omitempty"`
 	ContactURL            string `json:"contact,omitempty"`
+}
+
+// ID extracts the numeric ID from the journal entry's URL without an HTTP request.
+func (e Entry) ID() (string, error) {
+	return validate.IDFromURL("journal entry", e.URL)
 }
 
 // ListOptions filters journal sets. Empty fields are omitted.

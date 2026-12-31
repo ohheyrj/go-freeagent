@@ -37,7 +37,7 @@ func TestGet(t *testing.T) {
  "category":"/categories/2","stock_item":"/stock_items/3","vat_status":"standard","sales_tax_rate":"0.0","second_sales_tax_rate":2.5,
  "created_at":"2023-05-22T09:22:45Z","updated_at":"2023-05-25T12:43:36Z"}}`)
 	got, err := Get(t.Context(), c, "42")
-	want := PriceListItem{URL: itemURL, Code: "A", Quantity: "1.0", Price: "10.90", Description: "Apple", ItemType: "Stock", Category: "/categories/2", StockItem: "/stock_items/3", VATStatus: "standard", SalesTaxRate: "0.0", SecondSalesTaxRate: "2.5", CreatedAt: "2023-05-22T09:22:45Z", UpdatedAt: "2023-05-25T12:43:36Z"}
+	want := PriceListItem{URL: itemURL, Code: "A", Quantity: "1.0", Price: "10.90", Description: "Apple", ItemType: "Stock", CategoryURL: "/categories/2", StockItemURL: "/stock_items/3", VATStatus: "standard", SalesTaxRate: "0.0", SecondSalesTaxRate: "2.5", CreatedAt: "2023-05-22T09:22:45Z", UpdatedAt: "2023-05-25T12:43:36Z"}
 	if err != nil || got != want {
 		t.Fatalf("Get = %+v, %v; want %+v", got, err, want)
 	}
@@ -146,7 +146,7 @@ func TestUpdate(t *testing.T) {
 	}
 	code, kind, qty, rate, category, stock := "B", "Stock", "2.5", "7.50", "/categories/2", "/stock_items/3"
 	c = mock(t, exchange{method: "PUT", path: "/price_list_items/42", payload: `{"price_list_item":{"code":"B","item_type":"Stock","quantity":"2.5","sales_tax_rate":"7.50","second_sales_tax_rate":"0","category":"/categories/2","stock_item":"/stock_items/3"}}`, status: 200})
-	if err := Update(t.Context(), c, "42", UpdateOptions{Code: &code, ItemType: &kind, Quantity: &qty, SalesTaxRate: &rate, SecondSalesTaxRate: &zero, Category: &category, StockItem: &stock}); err != nil {
+	if err := Update(t.Context(), c, "42", UpdateOptions{Code: &code, ItemType: &kind, Quantity: &qty, SalesTaxRate: &rate, SecondSalesTaxRate: &zero, CategoryURL: &category, StockItemURL: &stock}); err != nil {
 		t.Fatal(err)
 	}
 }

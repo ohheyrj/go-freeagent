@@ -1,6 +1,10 @@
 package invoices
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
+)
 
 // Invoice describes a FreeAgent invoice. Dates use YYYY-MM-DD; CreatedAt and
 // UpdatedAt are UTC timestamps. Monetary values are decimal strings.
@@ -102,14 +106,36 @@ type ListOptions struct {
 	View string
 }
 
+// ID extracts the invoice's numeric ID from its URL, not its reference.
+func (i Invoice) ID() (string, error) { return validate.IDFromURL("invoice", i.URL) }
+
+// ID extracts the numeric line ID from the invoice item's URL without a request.
+func (i InvoiceItem) ID() (string, error) { return validate.IDFromURL("invoice item", i.URL) }
+
+// ExpenseGrouping determines how project expenses, bills and bank entries appear on an invoice.
+type ExpenseGrouping string
+
+const (
+	ExpensesSingleLine    ExpenseGrouping = "billed_grouped_by_single_expense"
+	ExpensesSeparateLines ExpenseGrouping = "billed_grouped_by_expense"
+)
+
+// EstimateGrouping determines how open or approved estimates appear on an invoice.
+type EstimateGrouping string
+
+const (
+	EstimatesSingleLine    EstimateGrouping = "billed_grouped_by_single_estimate"
+	EstimatesSeparateLines EstimateGrouping = "billed_grouped_by_estimate"
+)
+
 // CreateOptions describes the fields sent to FreeAgent to create a draft
-// invoice. Contact and Project take resource URLs. Supply Contact, DatedOn
+// invoice. ContactURL and ProjectURL take resource URLs. Supply ContactURL, DatedOn
 // (YYYY-MM-DD), and PaymentTermsInDays; zero days means due on receipt.
 // Use InvoiceItems for custom lines or IncludeTimeslips for project billing.
 // The SDK does not supply a default date or override payment terms.
 type CreateOptions struct {
-	Contact     string `json:"contact"`
-	Project     string `json:"project,omitempty"`
+	ContactURL  string `json:"contact"`
+	ProjectURL  string `json:"project,omitempty"`
 	PropertyURL string `json:"property,omitempty"`
 	DatedOn     string `json:"dated_on"`
 	DueOn       string `json:"due_on,omitempty"`
@@ -124,8 +150,9 @@ type CreateOptions struct {
 	// Custom lines and project billing
 	InvoiceItems     []InvoiceItem `json:"invoice_items,omitempty"`
 	IncludeTimeslips string        `json:"include_timeslips,omitempty"`
-	IncludeExpenses  any           `json:"include_expenses"`
-	IncludeEstimates any           `json:"include_estimates"`
+	// Nil grouping pointers send JSON null, excluding these items.
+	IncludeExpenses  *ExpenseGrouping  `json:"include_expenses"`
+	IncludeEstimates *EstimateGrouping `json:"include_estimates"`
 
 	// Payment terms and methods
 	PaymentTermsInDays int                    `json:"payment_terms_in_days"`
@@ -154,8 +181,8 @@ type CreateOptions struct {
 // UpdateOptions changes only supplied invoice fields. Use SetStatus for transitions.
 // A non-nil pointer sends the value even when it is zero, false or empty.
 type UpdateOptions struct {
-	Contact           *string `json:"contact,omitempty"`
-	Project           *string `json:"project,omitempty"`
+	ContactURL        *string `json:"contact,omitempty"`
+	ProjectURL        *string `json:"project,omitempty"`
 	PropertyURL       *string `json:"property,omitempty"`
 	DatedOn           *string `json:"dated_on,omitempty"`
 	DueOn             *string `json:"due_on,omitempty"`

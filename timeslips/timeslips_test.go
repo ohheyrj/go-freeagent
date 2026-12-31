@@ -2,6 +2,7 @@ package timeslips
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"maps"
 	"net/http"
@@ -172,6 +173,22 @@ func TestInvalidReferenceIDs(t *testing.T) {
 	}
 }
 
+func TestUpdateEmptyResponse(t *testing.T) {
+	calls := 0
+	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
+		calls++
+		if req.Method != http.MethodPut || req.URL.Path != "/v2/timeslips/4" || calls != 1 {
+			t.Fatalf("unexpected request %d: %s %s", calls, req.Method, req.URL)
+		}
+		req.Body.Close()
+		return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
+	})}}
+	got, err := Update(t.Context(), c, "4", UpdateOptions{Hours: new("2")})
+	if err != nil || got != (Timeslip{}) || calls != 1 {
+		t.Fatalf("Update = %+v, %v after %d calls", got, err, calls)
+	}
+}
+
 func TestTimeslipAPIErrors(t *testing.T) {
 	c := &freeagent.Client{HTTPClient: &http.Client{Transport: testutil.Transport(func(req *http.Request) (*http.Response, error) {
 		if req.Body != nil {
@@ -180,13 +197,14 @@ func TestTimeslipAPIErrors(t *testing.T) {
 		return &http.Response{StatusCode: http.StatusNotFound, Body: http.NoBody}, nil
 	})}}
 	hours := "2"
-	if _, err := List(t.Context(), c, ListOptions{}); err == nil || !strings.Contains(err.Error(), "404") {
+	var apiErr *freeagent.APIError
+	if _, err := List(t.Context(), c, ListOptions{}); !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusNotFound {
 		t.Errorf("List: expected API error 404, got %v", err)
 	}
-	if got, err := Update(t.Context(), c, "4", UpdateOptions{Hours: &hours}); got != (Timeslip{}) || err == nil || !strings.Contains(err.Error(), "404") {
+	if got, err := Update(t.Context(), c, "4", UpdateOptions{Hours: &hours}); got != (Timeslip{}) || !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusNotFound {
 		t.Errorf("Update: expected zero timeslip and API error 404, got %+v, %v", got, err)
 	}
-	if err := Delete(t.Context(), c, "4"); err == nil || !strings.Contains(err.Error(), "404") {
+	if err := Delete(t.Context(), c, "4"); !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusNotFound {
 		t.Errorf("Delete: expected API error 404, got %v", err)
 	}
 }
@@ -221,4 +239,14 @@ func TestGet(t *testing.T) {
 		t.Error("accepted zero ID")
 	}
 	testutil.CheckGETByIDErrors(t, Get, "/timeslips", "timeslip")
+}
+
+func TestTimeslipID(t *testing.T) {
+	got, err := (Timeslip{URL: "https://example.test/v2/timeslips/42"}).ID()
+	if err != nil || got != "42" {
+		t.Fatalf("ID = %q, %v", got, err)
+	}
+	if _, err := (Timeslip{}).ID(); err == nil {
+		t.Error("accepted missing URL")
+	}
 }

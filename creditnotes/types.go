@@ -2,7 +2,11 @@
 // Use SetStatus to record a transition and SendEmail to deliver a credit note.
 package creditnotes
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
+)
 
 // CreditNote describes a FreeAgent credit note. Dates use YYYY-MM-DD;
 // CreatedAt and UpdatedAt are UTC timestamps. Monetary totals are decimal strings.
@@ -56,6 +60,11 @@ type CreditNote struct {
 	CreditNoteItems []CreditNoteItem `json:"credit_note_items"`
 }
 
+// ID returns the numeric ID from the credit note URL.
+func (c CreditNote) ID() (string, error) {
+	return validate.IDFromURL("credit note", c.URL)
+}
+
 // CreditNoteItem describes a single line on a credit note.
 type CreditNoteItem struct {
 	URL                  string      `json:"url"`
@@ -72,6 +81,11 @@ type CreditNoteItem struct {
 	StockItemURL         string      `json:"stock_item,omitempty"`
 	CategoryURL          string      `json:"category,omitempty"`
 	ProjectURL           string      `json:"project,omitempty"`
+}
+
+// ID returns the numeric ID from the credit note item URL.
+func (c CreditNoteItem) ID() (string, error) {
+	return validate.IDFromURL("credit note item", c.URL)
 }
 
 // ListOptions filters and orders credit notes. The zero value lists all notes.
@@ -94,11 +108,11 @@ const (
 	MarkAsDraft CreditNoteStatus = "mark_as_draft"
 )
 
-// CreateOptions requires a contact URL and DatedOn (YYYY-MM-DD).
+// CreateOptions requires ContactURL and DatedOn (YYYY-MM-DD).
 // PaymentTermsInDays is always sent; zero means due on receipt.
 type CreateOptions struct {
-	Contact         string              `json:"contact"`
-	Project         string              `json:"project,omitempty"`
+	ContactURL      string              `json:"contact"`
+	ProjectURL      string              `json:"project,omitempty"`
 	PropertyURL     string              `json:"property,omitempty"`
 	Reference       string              `json:"reference,omitempty"`
 	DatedOn         string              `json:"dated_on"`
@@ -125,8 +139,8 @@ type CreateOptions struct {
 // UpdateOptions leaves nil fields unchanged. Use pointers to send zero, false
 // or an empty string explicitly. Use SetStatus for status changes.
 type UpdateOptions struct {
-	Contact         *string                `json:"contact,omitempty"`
-	Project         *string                `json:"project,omitempty"`
+	ContactURL      *string                `json:"contact,omitempty"`
+	ProjectURL      *string                `json:"project,omitempty"`
 	PropertyURL     *string                `json:"property,omitempty"`
 	Reference       *string                `json:"reference,omitempty"`
 	DatedOn         *string                `json:"dated_on,omitempty"`

@@ -76,8 +76,8 @@ func mockWrite(t *testing.T, method, path, want string, status int, body, locati
 
 func TestCreate(t *testing.T) {
 	const url = freeagent.DefaultBaseURL + "/credit_notes/42"
-	opts := CreateOptions{Contact: "https://example.com/contacts/1", DatedOn: "2026-01-01", DueOn: "2026-01-01", CreditNoteItems: []CreateItemOptions{{Description: "Refund", Quantity: "1", Price: "-10.00"}, {ItemType: "Comment", Description: "Thanks"}}}
-	const payload = `{"credit_note":{"contact":"https://example.com/contacts/1","dated_on":"2026-01-01","due_on":"2026-01-01","payment_terms_in_days":0,"credit_note_items":[{"description":"Refund","quantity":1,"price":-10.00},{"item_type":"Comment","description":"Thanks"}]}}`
+	opts := CreateOptions{ContactURL: "https://example.com/contacts/1", ProjectURL: "https://example.com/projects/2", DatedOn: "2026-01-01", DueOn: "2026-01-01", CreditNoteItems: []CreateItemOptions{{Description: "Refund", Quantity: "1", Price: "-10.00"}, {ItemType: "Comment", Description: "Thanks"}}}
+	const payload = `{"credit_note":{"contact":"https://example.com/contacts/1","project":"https://example.com/projects/2","dated_on":"2026-01-01","due_on":"2026-01-01","payment_terms_in_days":0,"credit_note_items":[{"description":"Refund","quantity":1,"price":-10.00},{"item_type":"Comment","description":"Thanks"}]}}`
 	for _, tc := range []struct{ name, body, location, reference string }{
 		{"body", `{"credit_note":{"url":"` + url + `","reference":"001"}}`, "", "001"},
 		{"location only", "", url, ""},
@@ -149,16 +149,16 @@ func TestInvalidWrites(t *testing.T) {
 		name string
 		opts CreateOptions
 	}{
-		{"blank contact", CreateOptions{Contact: " ", DatedOn: "2026-01-01"}},
-		{"bad date", CreateOptions{Contact: "contact", DatedOn: "2026-02-30"}},
-		{"missing price", CreateOptions{Contact: "contact", DatedOn: "2026-01-01", CreditNoteItems: []CreateItemOptions{{Description: "Refund"}}}},
-		{"stock without item", CreateOptions{Contact: "contact", DatedOn: "2026-01-01", CreditNoteItems: []CreateItemOptions{{Description: "Stock", ItemType: "Stock", Price: "-5"}}}},
+		{"blank contact", CreateOptions{ContactURL: " ", DatedOn: "2026-01-01"}},
+		{"bad date", CreateOptions{ContactURL: "contact", DatedOn: "2026-02-30"}},
+		{"missing price", CreateOptions{ContactURL: "contact", DatedOn: "2026-01-01", CreditNoteItems: []CreateItemOptions{{Description: "Refund"}}}},
+		{"stock without item", CreateOptions{ContactURL: "contact", DatedOn: "2026-01-01", CreditNoteItems: []CreateItemOptions{{Description: "Stock", ItemType: "Stock", Price: "-5"}}}},
 	} {
 		if _, err := Create(ctx, c, tc.opts); err == nil {
 			t.Errorf("accepted %s", tc.name)
 		}
 	}
-	for _, opts := range []UpdateOptions{{}, {CreditNoteItems: []CreditNoteItemUpdate{}}, {Contact: new(" ")}, {PaymentTermsInDays: new(-1)}, {DueOn: new("invalid")}, {DatedOn: new("")}} {
+	for _, opts := range []UpdateOptions{{}, {CreditNoteItems: []CreditNoteItemUpdate{}}, {ContactURL: new(" ")}, {PaymentTermsInDays: new(-1)}, {DueOn: new("invalid")}, {DatedOn: new("")}} {
 		if err := Update(ctx, c, "42", opts); err == nil {
 			t.Errorf("accepted update %+v", opts)
 		}

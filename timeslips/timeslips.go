@@ -88,9 +88,10 @@ func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (Times
 	return create.Post[Timeslip](ctx, c, endpoint.Timeslips, "timeslip", payload)
 }
 
-// Update updates a time entry by positive numeric ID and returns the saved timeslip.
-// At least one field is required. Non-nil user, project, and task IDs must
-// point to positive numeric IDs.
+// Update changes a time entry by positive numeric ID. Supply at least one field.
+// User, project and task IDs must be positive when supplied.
+// It returns the timeslip when supplied by FreeAgent. A successful empty response
+// returns the zero Timeslip and a nil error without a follow-up request.
 func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOptions) (Timeslip, error) {
 	path, err := timeslipEndpoint(id)
 	if err != nil {

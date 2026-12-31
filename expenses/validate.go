@@ -46,7 +46,7 @@ func validateFields(opts UpdateOptions) error {
 	if opts.UserURL != nil && strings.TrimSpace(*opts.UserURL) == "" {
 		return fmt.Errorf("user cannot be blank")
 	}
-	if opts.Category != nil && strings.TrimSpace(*opts.Category) == "" {
+	if opts.CategoryURL != nil && strings.TrimSpace(*opts.CategoryURL) == "" {
 		return fmt.Errorf("category cannot be blank")
 	}
 	if opts.Description != nil && strings.TrimSpace(*opts.Description) == "" {

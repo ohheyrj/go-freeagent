@@ -1,6 +1,10 @@
 package bank
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/ohheyrj/go-freeagent/internal/validate"
+)
 
 // Account describes a FreeAgent bank account. Balances are decimal strings
 // in the account's currency.
@@ -28,6 +32,11 @@ type Account struct {
 	Email              string `json:"email,omitempty"`
 }
 
+// ID extracts the internal numeric ID from the bank account's URL without an HTTP request.
+func (a Account) ID() (string, error) {
+	return validate.IDFromURL("bank account", a.URL)
+}
+
 // TransactionAttachment describes an attachment returned on a bank
 // transaction. FileSize is measured in bytes.
 type TransactionAttachment struct {
@@ -39,12 +48,13 @@ type TransactionAttachment struct {
 
 // Transaction represents an entry on a FreeAgent bank account. Amount
 // and UnexplainedAmount are decimal strings, and DatedOn uses YYYY-MM-DD.
+// BankAccountURL identifies the account containing the transaction.
 // Explanations contains the explanations included in the API response, each
 // with its own review status.
 type Transaction struct {
 	URL               string                   `json:"url"`
 	Amount            string                   `json:"amount"`
-	BankAccount       string                   `json:"bank_account"`
+	BankAccountURL    string                   `json:"bank_account"`
 	DatedOn           string                   `json:"dated_on"`
 	Description       string                   `json:"description"`
 	UnexplainedAmount string                   `json:"unexplained_amount"`
@@ -54,6 +64,11 @@ type Transaction struct {
 	Explanations      []TransactionExplanation `json:"bank_transaction_explanations,omitempty"`
 	CreatedAt         string                   `json:"created_at"`
 	UpdatedAt         string                   `json:"updated_at"`
+}
+
+// ID extracts the internal numeric ID from the bank transaction's URL without an HTTP request.
+func (t Transaction) ID() (string, error) {
+	return validate.IDFromURL("bank transaction", t.URL)
 }
 
 // StatementTransaction is one row of a statement import. DatedOn (YYYY-MM-DD)
@@ -182,6 +197,11 @@ type TransactionExplanation struct {
 	// TrackingGroups contains tracking groups and their associated labels.
 	// The nested response structure is not yet modelled.
 	TrackingGroups []json.RawMessage `json:"tracking_groups,omitempty"`
+}
+
+// ID extracts the internal numeric ID from the bank transaction explanation's URL without an HTTP request.
+func (e TransactionExplanation) ID() (string, error) {
+	return validate.IDFromURL("bank transaction explanation", e.URL)
 }
 
 // HasAttachment reports whether the explanation includes a nonempty attachment URL
