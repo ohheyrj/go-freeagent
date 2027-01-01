@@ -57,24 +57,28 @@ func withBalanceCheck(code string, makeStep ledgerStep) writeStep {
 			return errors.New("sandbox category is not an eligible admin expense")
 		}
 		day := time.Now().UTC()
-		date := day.Format(time.DateOnly)
-		before, err := balanceRows(ctx, c, date)
-		if err != nil {
-			return err
-		}
-		// The child and contact cleanup defers must finish before the second snapshot.
-		defer func() {
-			check, cancel := context.WithTimeout(context.Background(), time.Minute)
-			defer cancel()
-			after, checkErr := balanceRows(check, c, date)
-			if checkErr != nil {
-				err = errors.Join(err, errors.New("could not verify trial balance after cleanup"), checkErr)
-			} else if !maps.Equal(before, after) {
-				err = errors.Join(err, errors.New("sandbox trial balance changed; inspect before retrying"))
-			}
-		}()
-		return makeStep(category, day)(ctx, c, gate)
+		return checkTrialBalance(ctx, c, gate, day, makeStep(category, day))
 	}
+}
+
+func checkTrialBalance(ctx context.Context, c *freeagent.Client, gate *writeTransport, day time.Time, step writeStep) (err error) {
+	date := day.Format(time.DateOnly)
+	before, err := balanceRows(ctx, c, date)
+	if err != nil {
+		return err
+	}
+	// The child and contact cleanup defers must finish before the second snapshot.
+	defer func() {
+		check, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		after, checkErr := balanceRows(check, c, date)
+		if checkErr != nil {
+			err = errors.Join(err, errors.New("could not verify trial balance after cleanup"), checkErr)
+		} else if !maps.Equal(before, after) {
+			err = errors.Join(err, errors.New("sandbox trial balance changed; inspect before retrying"))
+		}
+	}()
+	return step(ctx, c, gate)
 }
 
 // Compare a multiset, not a grand total: matching debits and credits cancel out.
@@ -120,7 +124,7 @@ func billStep(category string, day time.Time) writeStep {
 				if err != nil {
 					return childRecord{}, err
 				}
-				if b.Reference != ref || b.DatedOn != date || b.Currency != "GBP" || b.Status != "Open" || b.PaidOn != "" || b.IsPaidByHirePurchase || b.RebilledOnInvoiceItemURL != "" || !onePenny(b.TotalValue, 1) || !onePenny(b.DueValue, 1) {
+				if b.Reference != ref || b.DatedOn != date || b.Currency != "GBP" || b.Status != "Open" || b.PaidOn != "" || b.IsPaidByHirePurchase || b.RebilledOnInvoiceItemURL != "" || !matchesPence(b.TotalValue, 1) || !matchesPence(b.DueValue, 1) {
 					return childRecord{}, errors.New("unexpected sandbox bill identity, amount or payment state")
 				}
 				return childRecord{b.URL, b.ContactURL, b.Comments}, nil
@@ -156,7 +160,7 @@ func expenseStep(category string, day time.Time) writeStep {
 				if err != nil {
 					return childRecord{}, err
 				}
-				if e.CategoryURL != category || e.DatedOn != date || e.Currency != "GBP" || !onePenny(e.GrossValue.String(), -1) || e.RebilledOnInvoiceURL != "" || e.CapitalAssetURL != "" || e.StockItemURL != "" {
+				if e.CategoryURL != category || e.DatedOn != date || e.Currency != "GBP" || !matchesPence(e.GrossValue.String(), -1) || e.RebilledOnInvoiceURL != "" || e.CapitalAssetURL != "" || e.StockItemURL != "" {
 					return childRecord{}, errors.New("unexpected sandbox expense category, amount or linked record")
 				}
 				return childRecord{e.ExpenseURL, e.UserURL, e.Description}, nil
@@ -170,7 +174,7 @@ func expenseStep(category string, day time.Time) writeStep {
 	}
 }
 
-func onePenny(value string, sign int64) bool {
+func matchesPence(value string, pence int64) bool {
 	amount, ok := new(big.Rat).SetString(value)
-	return ok && amount.Cmp(big.NewRat(sign, 100)) == 0
+	return ok && amount.Cmp(big.NewRat(pence, 100)) == 0
 }

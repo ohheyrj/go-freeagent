@@ -144,6 +144,10 @@ func (d disposableChild) run(ctx context.Context, c *freeagent.Client, gate *wri
 		return nil
 	}
 	defer func() {
+		if errors.Is(err, errKeepParents) {
+			err = errors.Join(err, errors.New("retained "+name))
+			return
+		}
 		cleanup, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		if checkErr := verify(cleanup, name, updated); checkErr != nil {
