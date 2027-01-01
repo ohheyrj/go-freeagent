@@ -168,7 +168,7 @@ a resource nor a URL, check FreeAgent before retrying to avoid duplicates.
 | [cashflow](cashflow/) | Retrieve historical cashflow for a date range, including monthly incoming and outgoing totals |
 | [categories](categories/) | List grouped categories, create categories and retrieve, update or delete by nominal code |
 | [cis](cis/) | List Construction Industry Scheme bands; retrieve and update contractor and subcontractor settings |
-| [company](company/) | Company details, business categories and tax timeline |
+| [company](company/) | Company profile, contact details, accounting periods, tax settings, business categories and tax timeline |
 | [contacts](contacts/) | List contacts by view, retrieve, create, update and delete contacts |
 | [creditnotereconciliations](creditnotereconciliations/) | List, retrieve, create, update and delete reconciliations between credit notes and invoices |
 | [creditnotes](creditnotes/) | List, retrieve, create, update and delete credit notes, manage line items, download PDFs, send email and change status |
@@ -692,6 +692,14 @@ fetch subsequent pages. A missing or invalid count returns only the first page.
 An empty array ends pagination. A missing, null or malformed collection on any
 page returns an error and no partial results.
 
+## Migrating cashflow and payroll amounts
+
+`cashflow.Summary.Balance`, `cashflow.Breakdown.Total`, `cashflow.Month.Total`
+and `payroll.Payment.AmountDue` now use `json.Number` instead of `string`.
+Both quoted and unquoted amounts decode without floating-point conversion.
+Use `.String()` where a Go string is required. Re-encoding these fields with
+`encoding/json` writes numbers rather than quoted strings.
+
 ## Migrating to explicit resource URLs and typed invoice options
 
 These changes break Go source compatibility. The JSON field names are unchanged.
@@ -789,6 +797,72 @@ For statement coverage across packages:
 go test -coverpkg=./... -coverprofile=coverage.out ./...
 go tool cover -func=coverage.out
 ```
+
+### Read-only sandbox integration tests
+
+The default test suite stays offline. To exercise the real API, provide a current
+**sandbox** access token in `FREEAGENT_SANDBOX_ACCESS_TOKEN` through your shell
+or secret manager. Do not commit tokens or paste them into test commands.
+
+```sh
+go test -tags=integration -count=1 -v ./integration
+```
+
+By default the suite only allows HTTPS GET requests to `api.sandbox.freeagent.com`.
+It never uses the production token variables. Every live run first
+reads `/company` to determine which checks apply. The suite covers contacts,
+projects, time tracking, sales and purchases, assets, notes, bank accounts and
+transactions, accounting reports, payroll and company taxes. It skips dependent
+checks when a list is empty or a company setting makes a resource inapplicable.
+It does not download documents, change payroll status or query user income tax
+returns, which FreeAgent can create on demand.
+
+Lists paginate, so use a small sandbox with permission to read these resources.
+To limit requests, select a subtest (for example `company`, `bank`, `accounting`
+or `tax`):
+
+```sh
+go test -tags=integration -count=1 -v -run '^TestSandboxReads$/^company$' ./integration
+```
+
+To restrict reads to a particular sandbox company, set `FREEAGENT_SANDBOX_COMPANY_ID`
+to its independently verified numeric ID. When set, even for a filtered run,
+the suite checks `/company` before reading other resources. An empty, invalid or
+mismatched ID stops the run. The ID is optional for reads; setting it does not
+enable writes.
+
+If your sandbox denies tracking group access, `FREEAGENT_ALLOW_TRACKING_GROUPS_DENIED=1`
+lets the tracking group list test skip only the known HTTP 403 “You are not
+allowed to access this action.” response. By default this is a failure. The SDK
+still returns the API error, and all other access errors still fail the suite.
+
+With `-v`, the suite reports JSON field paths missing from the SDK models, not
+field values. Set `FREEAGENT_STRICT_FIELDS=1` to fail on those differences.
+The check inspects each returned page, including nested objects, without extra
+requests. Register new response envelopes in the `models` map when adding live
+tests. Empty lists cannot verify item fields, and optional fields
+absent from the sandbox are not checked. Normal SDK decoding remains permissive.
+
+Without the sandbox token, the default live checks **skip** and only offline
+checks run. A skipped test does not verify API compatibility.
+
+#### Optional sandbox OAuth refresh
+
+```sh
+FREEAGENT_SANDBOX_REFRESH=1 go test -tags=integration -count=1 -v ./integration
+```
+
+This mode reads `FREEAGENT_CLIENT_ID`, `FREEAGENT_CLIENT_SECRET`,
+`FREEAGENT_SANDBOX_ACCESS_TOKEN` and `FREEAGENT_SANDBOX_REFRESH_TOKEN` from the
+repository's Git-ignored `.envrc` instead of using exported credentials. Use a
+single literal assignment per key, optionally quoted and prefixed with `export`.
+The suite does not execute the file. The optional company ID still comes from
+the environment.
+
+On a 401 the SDK may POST only to `https://api.sandbox.freeagent.com/v2/token_endpoint`.
+Redirects are disabled. Before retrying, it atomically replaces `.envrc` with a
+private file containing the updated sandbox tokens. Run only one refresh-enabled
+suite at a time. Review the change before reauthorizing `direnv` if prompted.
 
 ## Releasing
 

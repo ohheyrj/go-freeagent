@@ -41,6 +41,23 @@ func TestGet(t *testing.T) {
 	}
 }
 
+func TestGetAmountPrecision(t *testing.T) {
+	const want = "9007199254740993.10"
+	for _, amount := range []string{want, `"` + want + `"`} {
+		body := `{"cashflow":{"balance":` + amount + `,"incoming":{
+			"total":` + amount + `,"months":[{"month":1,"year":2024,"total":` + amount + `}]}}}`
+		c := testutil.MockSingleGET(t, "/cashflow?from_date=2024-01-01&to_date=2024-01-31", body)
+		got, err := Get(t.Context(), c, "2024-01-01", "2024-01-31")
+		if err != nil {
+			t.Fatalf("amount %s: %v", amount, err)
+		}
+		if got.Balance.String() != want || got.Incoming.Total.String() != want ||
+			len(got.Incoming.Months) != 1 || got.Incoming.Months[0].Total.String() != want {
+			t.Errorf("amount %s: got %+v", amount, got)
+		}
+	}
+}
+
 func TestGetSameDay(t *testing.T) {
 	c := testutil.MockSingleGET(t, "/cashflow?from_date=2024-02-29&to_date=2024-02-29", `{"cashflow":{"balance":"0.00"}}`)
 	got, err := Get(t.Context(), c, "2024-02-29", "2024-02-29")

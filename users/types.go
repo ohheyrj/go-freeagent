@@ -15,6 +15,7 @@ type User struct {
 	NINumber              string          `json:"ni_number"`
 	UniqueTaxReference    string          `json:"unique_tax_reference"`
 	Role                  string          `json:"role"`
+	Hidden                bool            `json:"hidden"`
 	OpeningMileage        json.Number     `json:"opening_mileage"`
 	SendInvitation        bool            `json:"send_invitation"`
 	PermissionLevel       int             `json:"permission_level"`

@@ -170,13 +170,18 @@ func TestList(t *testing.T) {
 }
 
 func TestListWithSubAccounts(t *testing.T) {
-	client := testutil.MockSingleGET(t, "/categories?sub_accounts=true", `{"general_categories":[{"nominal_code":"750-1"}]}`)
+	client := testutil.MockSingleGET(t, "/categories?sub_accounts=true", `{"general_categories":[
+			{"nominal_code":"750-1","bank_account":"/bank_accounts/1"},
+			{"nominal_code":"601-2","capital_asset_type":"/capital_asset_types/2"},
+			{"nominal_code":"900-3","user":"/users/3"}
+		]}`)
 	got, err := List(t.Context(), client, ListOptions{IncludeSubAccounts: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got.General) != 1 || got.General[0].NominalCode != "750-1" {
-		t.Errorf("general = %+v, want subaccount 750-1", got.General)
+	if len(got.General) != 3 || got.General[0].NominalCode != "750-1" || got.General[0].BankAccountURL != "/bank_accounts/1" ||
+		got.General[1].CapitalAssetTypeURL != "/capital_asset_types/2" || got.General[2].UserURL != "/users/3" {
+		t.Errorf("unexpected subaccounts: %+v", got.General)
 	}
 }
 

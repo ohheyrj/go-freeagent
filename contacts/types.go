@@ -31,6 +31,10 @@ type Contact struct {
 	Country                         string           `json:"country"`
 	UsesContactInvoiceSequence      bool             `json:"uses_contact_invoice_sequence"`
 	ContactNameOnInvoices           bool             `json:"contact_name_on_invoices"`
+	UsesContactLevelEmailSettings   bool             `json:"uses_contact_level_email_settings"`
+	EmailsInvoicesAutomatically     bool             `json:"emails_invoices_automatically"`
+	EmailsPaymentReminders          bool             `json:"emails_payment_reminders"`
+	EmailsThankYouNotes             bool             `json:"emails_thank_you_notes"`
 	ChargeSalesTax                  SalesTaxMode     `json:"charge_sales_tax"`
 	SalesTaxRegistrationNumber      string           `json:"sales_tax_registration_number"`
 	Status                          Status           `json:"status"`

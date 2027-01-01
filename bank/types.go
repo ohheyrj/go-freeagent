@@ -9,27 +9,30 @@ import (
 // Account describes a FreeAgent bank account. Balances are decimal strings
 // in the account's currency.
 type Account struct {
-	URL                string `json:"url"`
-	Type               string `json:"type"`
-	Name               string `json:"name"`
-	Currency           string `json:"currency"`
-	IsPersonal         bool   `json:"is_personal"`
-	IsPrimary          bool   `json:"is_primary"`
-	Status             string `json:"status"`
-	OpeningBalance     string `json:"opening_balance"`
-	CurrentBalance     string `json:"current_balance"`
-	BankName           string `json:"bank_name"`
-	BankCode           string `json:"bank_code"`
-	AccountNumber      string `json:"account_number"`
-	SortCode           string `json:"sort_code"`
-	IBAN               string `json:"iban"`
-	BIC                string `json:"bic"`
-	CreatedAt          string `json:"created_at"`
-	UpdatedAt          string `json:"updated_at"`
-	LatestActivityDate string `json:"latest_activity_date,omitempty"`
-	BankGuessEnabled   bool   `json:"bank_guess_enabled"`
-	SecondarySortCode  string `json:"secondary_sort_code,omitempty"`
-	Email              string `json:"email,omitempty"`
+	URL                         string `json:"url"`
+	Type                        string `json:"type"`
+	Name                        string `json:"name"`
+	Currency                    string `json:"currency"`
+	IsPersonal                  bool   `json:"is_personal"`
+	IsPrimary                   bool   `json:"is_primary"`
+	Status                      string `json:"status"`
+	OpeningBalance              string `json:"opening_balance"`
+	CurrentBalance              string `json:"current_balance"`
+	BankName                    string `json:"bank_name"`
+	BankCode                    string `json:"bank_code"`
+	AccountNumber               string `json:"account_number"`
+	SortCode                    string `json:"sort_code"`
+	IBAN                        string `json:"iban"`
+	BIC                         string `json:"bic"`
+	CreatedAt                   string `json:"created_at"`
+	UpdatedAt                   string `json:"updated_at"`
+	LatestActivityDate          string `json:"latest_activity_date,omitempty"`
+	BankGuessEnabled            bool   `json:"bank_guess_enabled"`
+	BankFeedEnabled             bool   `json:"bank_feed_enabled"`
+	MarkedForReviewCount        int    `json:"marked_for_review_count"`
+	UnexplainedTransactionCount int    `json:"unexplained_transaction_count"`
+	SecondarySortCode           string `json:"secondary_sort_code,omitempty"`
+	Email                       string `json:"email,omitempty"`
 }
 
 // ID extracts the internal numeric ID from the bank account's URL without an HTTP request.
@@ -52,18 +55,21 @@ type TransactionAttachment struct {
 // Explanations contains the explanations included in the API response, each
 // with its own review status.
 type Transaction struct {
-	URL               string                   `json:"url"`
-	Amount            string                   `json:"amount"`
-	BankAccountURL    string                   `json:"bank_account"`
-	DatedOn           string                   `json:"dated_on"`
-	Description       string                   `json:"description"`
-	UnexplainedAmount string                   `json:"unexplained_amount"`
-	IsManual          bool                     `json:"is_manual"`
-	TransactionID     string                   `json:"transaction_id"`
-	Attachments       []TransactionAttachment  `json:"attachments"`
-	Explanations      []TransactionExplanation `json:"bank_transaction_explanations,omitempty"`
-	CreatedAt         string                   `json:"created_at"`
-	UpdatedAt         string                   `json:"updated_at"`
+	URL                       string                   `json:"url"`
+	Amount                    string                   `json:"amount"`
+	BankAccountURL            string                   `json:"bank_account"`
+	DatedOn                   string                   `json:"dated_on"`
+	Description               string                   `json:"description"`
+	FullDescription           string                   `json:"full_description"`
+	MatchingTransactionsCount int                      `json:"matching_transactions_count"`
+	UploadedAt                string                   `json:"uploaded_at"`
+	UnexplainedAmount         string                   `json:"unexplained_amount"`
+	IsManual                  bool                     `json:"is_manual"`
+	TransactionID             string                   `json:"transaction_id"`
+	Attachments               []TransactionAttachment  `json:"attachments"`
+	Explanations              []TransactionExplanation `json:"bank_transaction_explanations,omitempty"`
+	CreatedAt                 string                   `json:"created_at"`
+	UpdatedAt                 string                   `json:"updated_at"`
 }
 
 // ID extracts the internal numeric ID from the bank transaction's URL without an HTTP request.
@@ -119,16 +125,20 @@ type ListTransactionsOptions struct {
 
 // TransactionExplanation describes how a bank transaction was accounted for.
 type TransactionExplanation struct {
-	URL                string `json:"url"`
-	BankAccountURL     string `json:"bank_account"`
-	BankTransactionURL string `json:"bank_transaction"`
-	Type               string `json:"type"`
-	DatedOn            string `json:"dated_on"`
-	GrossValue         string `json:"gross_value"`
-	Description        string `json:"description"`
-	CategoryURL        string `json:"category"`
-	ChequeNumber       string `json:"cheque_number,omitempty"`
-	UpdatedAt          string `json:"updated_at"`
+	URL                    string      `json:"url"`
+	BankAccountURL         string      `json:"bank_account"`
+	BankTransactionURL     string      `json:"bank_transaction"`
+	Type                   string      `json:"type"`
+	DatedOn                string      `json:"dated_on"`
+	GrossValue             string      `json:"gross_value"`
+	Description            string      `json:"description"`
+	CategoryURL            string      `json:"category"`
+	Detail                 string      `json:"detail"`
+	HasPendingOperation    bool        `json:"has_pending_operation"`
+	TransactionDescription string      `json:"transaction_description"`
+	TransferValue          json.Number `json:"transfer_value,omitempty"`
+	ChequeNumber           string      `json:"cheque_number,omitempty"`
+	UpdatedAt              string      `json:"updated_at"`
 
 	// Sales tax
 	ECStatus             string      `json:"ec_status,omitempty"`

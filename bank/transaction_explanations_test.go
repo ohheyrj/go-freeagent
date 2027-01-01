@@ -69,6 +69,10 @@ func TestGetTransactionExplanation(t *testing.T) {
 					"bank_transaction_explanation": {
 						"bank_transaction": "https://api.freeagent.com/v2/bank_transactions/8",
 						"gross_value": "-730.0",
+												"detail": "Internal transfer",
+												"transaction_description": "Transfer",
+												"has_pending_operation": true,
+												"transfer_value": "730.00",
 						"sales_tax_value": "-121.67",
 						"is_deletable": true,
 						"attachments": [{"url": "https://api.freeagent.com/v2/attachments/3"}]
@@ -81,6 +85,9 @@ func TestGetTransactionExplanation(t *testing.T) {
 	got, err := GetTransactionExplanation(t.Context(), client, "42")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if got.Detail != "Internal transfer" || got.TransactionDescription != "Transfer" || !got.HasPendingOperation || got.TransferValue != "730.00" {
+		t.Errorf("unexpected transfer details: %+v", got)
 	}
 	if got.BankTransactionURL != freeagent.DefaultBaseURL+"/bank_transactions/8" || got.GrossValue != "-730.0" ||
 		got.SalesTaxValue != "-121.67" || !got.IsDeletable {

@@ -4,13 +4,16 @@ package categories
 // to preserve leading zeros and subaccount suffixes. AllowableForTax is nil
 // when FreeAgent does not provide it.
 type Category struct {
-	URL              string `json:"url"`
-	Description      string `json:"description"`
-	NominalCode      string `json:"nominal_code"`
-	AllowableForTax  *bool  `json:"allowable_for_tax"`
-	TaxReportingName string `json:"tax_reporting_name"`
-	AutoSalesTaxRate string `json:"auto_sales_tax_rate"`
-	GroupDescription string `json:"group_description"`
+	URL                 string `json:"url"`
+	Description         string `json:"description"`
+	NominalCode         string `json:"nominal_code"`
+	AllowableForTax     *bool  `json:"allowable_for_tax"`
+	TaxReportingName    string `json:"tax_reporting_name"`
+	AutoSalesTaxRate    string `json:"auto_sales_tax_rate"`
+	GroupDescription    string `json:"group_description"`
+	BankAccountURL      string `json:"bank_account,omitempty"`
+	CapitalAssetTypeURL string `json:"capital_asset_type,omitempty"`
+	UserURL             string `json:"user,omitempty"`
 }
 
 // ListResult holds the four groups of categories returned by FreeAgent.

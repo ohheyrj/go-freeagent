@@ -29,6 +29,22 @@ func TestList(t *testing.T) {
 	}
 }
 
+func TestListAmountDuePrecision(t *testing.T) {
+	c := testutil.MockSingleGET(t, "/payroll/2026", `{"payments":[
+		{"amount_due":"9007199254740993.10"},
+		{"amount_due":9007199254740993.10}
+	]}`)
+	got, err := List(t.Context(), c, 2026)
+	if err != nil || len(got.Payments) != 2 {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	for i, payment := range got.Payments {
+		if amount := payment.AmountDue.String(); amount != "9007199254740993.10" {
+			t.Errorf("payment %d: got %q, want 9007199254740993.10", i, amount)
+		}
+	}
+}
+
 func TestTaxYearEnvelope(t *testing.T) {
 	for _, body := range []string{`{"periods":[]}`, `{"payments":[]}`, `{"periods":[],"payments":[]}`} {
 		if _, err := List(t.Context(), testutil.MockSingleGET(t, "/payroll/2026", body), 2026); err != nil {

@@ -1,5 +1,7 @@
 package payroll
 
+import "encoding/json"
+
 // TaxYear contains the payroll periods and payments for a UK tax year.
 // FreeAgent identifies the year by its end year, e.g. 2026 for 2025/26.
 type TaxYear struct {
@@ -24,12 +26,13 @@ type Period struct {
 	Payslips                            []Payslip `json:"payslips,omitempty"`
 }
 
-// Payment describes a payroll liability. DueOn uses YYYY-MM-DD and AmountDue
-// is a decimal string. Status may be omitted when no payment is due.
+// Payment describes a payroll liability. DueOn uses YYYY-MM-DD. AmountDue uses
+// [json.Number] to preserve the decimal text of quoted or unquoted numbers.
+// Status may be omitted when no payment is due.
 type Payment struct {
-	DueOn     string `json:"due_on"`
-	AmountDue string `json:"amount_due"`
-	Status    string `json:"status,omitempty"`
+	DueOn     string      `json:"due_on"`
+	AmountDue json.Number `json:"amount_due"`
+	Status    string      `json:"status,omitempty"`
 }
 
 // Payslip describes one employee's pay and deductions for a payroll period.
