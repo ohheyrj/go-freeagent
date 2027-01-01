@@ -21,6 +21,9 @@ func TestGetTransaction(t *testing.T) {
 	    "dated_on": "2026-12-10",
 	    "amount": "-10.80",
 	    "unexplained_amount": "-5.00",
+		    "full_description": "Card payment",
+		    "matching_transactions_count": 2,
+		    "uploaded_at": "2026-12-11T10:00:00Z",
 	    "bank_transaction_explanations": [{
 	      "url": "https://api.freeagent.com/v2/bank_transaction_explanations/31",
 	      "marked_for_review": true
@@ -50,11 +53,14 @@ func TestGetTransaction(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := Transaction{
-		BankAccountURL:    "https://api.freeagent.com/v2/bank_accounts/17",
-		URL:               "https://api.freeagent.com/v2/bank_transactions/42",
-		DatedOn:           "2026-12-10",
-		Amount:            "-10.80",
-		UnexplainedAmount: "-5.00",
+		BankAccountURL:            "https://api.freeagent.com/v2/bank_accounts/17",
+		URL:                       "https://api.freeagent.com/v2/bank_transactions/42",
+		DatedOn:                   "2026-12-10",
+		Amount:                    "-10.80",
+		UnexplainedAmount:         "-5.00",
+		FullDescription:           "Card payment",
+		MatchingTransactionsCount: 2,
+		UploadedAt:                "2026-12-11T10:00:00Z",
 		Explanations: []TransactionExplanation{{
 			URL:             "https://api.freeagent.com/v2/bank_transaction_explanations/31",
 			MarkedForReview: true,

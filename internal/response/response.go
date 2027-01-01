@@ -19,6 +19,19 @@ func Get[T any](ctx context.Context, c requester, endpoint, key string, headers 
 	return request[T](ctx, c, http.MethodGet, endpoint, key, nil, headers...)
 }
 
+// GetDefaultAdditionalText accepts an empty object for an unset invoice or estimate default.
+func GetDefaultAdditionalText(ctx context.Context, c requester, endpoint string) (string, error) {
+	resp, body, err := c.DoRequest(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return "", err
+	}
+	var fields map[string]json.RawMessage
+	if resp.StatusCode == http.StatusOK && json.Unmarshal(body, &fields) == nil && fields != nil && len(fields) == 0 {
+		return "", nil
+	}
+	return Decode[string](body, "default_additional_text")
+}
+
 // GetPDF validates a resource ID and decodes the base64 content from its PDF endpoint.
 func GetPDF(ctx context.Context, c requester, resource, endpoint, id string) ([]byte, error) {
 	if err := validate.ID(resource, id); err != nil {

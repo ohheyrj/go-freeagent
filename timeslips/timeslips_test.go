@@ -227,12 +227,16 @@ func TestCreateFailure(t *testing.T) {
 }
 
 func TestGet(t *testing.T) {
-	c := testutil.MockSingleGET(t, "/timeslips/42", `{"timeslip":{"hours":"2.50","task":"/tasks/7","dated_on":"2026-01-02"}}`)
+	c := testutil.MockSingleGET(t, "/timeslips/42", `{"timeslip":{
+			"hours":"2.50","task":"/tasks/7","dated_on":"2026-01-02",
+			"created_at":"2026-01-02T10:00:00Z","updated_at":"2026-01-02T12:30:00Z"
+		}}`)
 	got, err := Get(t.Context(), c, "42")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Hours != "2.50" || got.TaskURL != "/tasks/7" || got.DatedOn != "2026-01-02" {
+	if got.Hours != "2.50" || got.TaskURL != "/tasks/7" || got.DatedOn != "2026-01-02" ||
+		got.CreatedAt != "2026-01-02T10:00:00Z" || got.UpdatedAt != "2026-01-02T12:30:00Z" {
 		t.Errorf("unexpected timeslip: %+v", got)
 	}
 	if _, err := Get(t.Context(), testutil.NoRequests(t), "0"); err == nil {

@@ -229,7 +229,7 @@ individual limitations.
 
 | Endpoint | Go SDK | Notes |
 | --- | --- | --- |
-| `GET /company` | `company.GetInfo` | Fetches basic company information and annual accounting periods. |
+| `GET /company` | `company.GetInfo` | Fetches company and contact details, accounting periods, locked attributes, VAT, CIS and sales tax settings. |
 | `GET /company/business_categories` | `company.ListBusinessCategories` | Lists the names available for a company's business category. |
 | `GET /company/tax_timeline` | `company.GetTaxTimeline` | Fetches upcoming deadlines and payments, with amounts when present. |
 
@@ -334,7 +334,7 @@ individual limitations.
 | `PUT /estimates/:id/transitions/mark_as_approved` | `estimates.SetStatus` | Use `estimates.MarkAsApproved`. |
 | `PUT /estimates/:id/transitions/mark_as_rejected` | `estimates.SetStatus` | Use `estimates.MarkAsRejected`. |
 | `PUT /estimates/:id/transitions/convert_to_invoice` | `estimates.ConvertToInvoice` | Returns the estimate, including the new invoice URL. |
-| `GET /estimates/default_additional_text` | `estimates.GetDefaultAdditionalText` | Fetches the company default. |
+| `GET /estimates/default_additional_text` | `estimates.GetDefaultAdditionalText` | Returns the company default or an empty string when unset. |
 | `PUT /estimates/default_additional_text` | `estimates.SetDefaultAdditionalText` | Sets the company default. |
 | `DELETE /estimates/default_additional_text` | `estimates.DeleteDefaultAdditionalText` | Deletes the company default. |
 
@@ -409,7 +409,7 @@ individual limitations.
 | `GET /invoices/:id` | `invoices.Get` | Fetches invoice details and line items by internal invoice ID, not reference. |
 | `GET /invoices/:id/pdf` | `invoices.GetPDF` | Fetches an invoice by internal ID and decodes `pdf.content` into raw PDF bytes. |
 | `GET /invoices/timeline` | `invoices.GetTimeline` | Returns the company-wide invoice timeline. |
-| `GET /invoices/default_additional_text` | `invoices.GetDefaultAdditionalText` | Returns the default text for new invoices. |
+| `GET /invoices/default_additional_text` | `invoices.GetDefaultAdditionalText` | Returns the default text for new invoices or an empty string when unset. |
 | `POST /invoices` | `invoices.Create` | Creates a draft with custom line items, tax, discounts and payment preferences, or project billing. |
 | `DELETE /invoices/:id` | `invoices.Delete` | Deletes an invoice by ID, not reference. |
 | `POST /invoices/:id/duplicate` | `invoices.Duplicate` | Duplicate an invoice. |

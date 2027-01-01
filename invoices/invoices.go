@@ -235,10 +235,11 @@ func GetTimeline(ctx context.Context, c *freeagent.Client) ([]TimelineItem, erro
 }
 
 // GetDefaultAdditionalText returns the company's default additional invoice text.
+// An unset or explicitly empty default returns "" and a nil error.
 func GetDefaultAdditionalText(ctx context.Context, c *freeagent.Client) (string, error) {
 	path := endpoint.Invoices + "/default_additional_text"
 
-	result, err := response.Get[string](ctx, c, path, "default_additional_text")
+	result, err := response.GetDefaultAdditionalText(ctx, c, path)
 	if err != nil {
 		return "", fmt.Errorf("get default additional text: %w", err)
 	}

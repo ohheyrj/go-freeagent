@@ -13,6 +13,8 @@ type Timeslip struct {
 	Hours      string `json:"hours"`
 	Comment    string `json:"comment"`
 	InvoiceURL string `json:"billed_on_invoice"`
+	CreatedAt  string `json:"created_at"`
+	UpdatedAt  string `json:"updated_at"`
 }
 
 // ID extracts the numeric ID from the timeslip's URL without an HTTP request.

@@ -14,8 +14,9 @@ const defaultAdditionalText = endpoint.Estimates + "/default_additional_text"
 
 // GetDefaultAdditionalText returns the additional text shown on all of the
 // company's estimates.
+// An unset or explicitly empty default returns "" and a nil error.
 func GetDefaultAdditionalText(ctx context.Context, c *freeagent.Client) (string, error) {
-	result, err := response.Get[string](ctx, c, defaultAdditionalText, "default_additional_text")
+	result, err := response.GetDefaultAdditionalText(ctx, c, defaultAdditionalText)
 	if err != nil {
 		return "", fmt.Errorf("get default additional text: %w", err)
 	}
