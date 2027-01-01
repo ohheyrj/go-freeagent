@@ -76,5 +76,5 @@ func Update(ctx context.Context, c *freeagent.Client, id string, opts UpdateOpti
 
 // Delete removes a price list item by numeric ID.
 func Delete(ctx context.Context, c *freeagent.Client, id string) error {
-	return resource.Delete(ctx, c, "price list item", endpoint.PriceListItemDelete, id)
+	return resource.Delete(ctx, c, "price list item", endpoint.PriceListItems, id)
 }

@@ -864,6 +864,58 @@ Redirects are disabled. Before retrying, it atomically replaces `.envrc` with a
 private file containing the updated sandbox tokens. Run only one refresh-enabled
 suite at a time. Review the change before reauthorizing `direnv` if prompted.
 
+### Disposable sandbox write tests
+
+This test changes sandbox data. It requires **both** the `integration` and
+`sandboxwrites` build tags, `FREEAGENT_SANDBOX_WRITES=1`, a current exported
+`FREEAGENT_SANDBOX_ACCESS_TOKEN` and an independently verified numeric
+`FREEAGENT_SANDBOX_COMPANY_ID`. The write client does not refresh tokens.
+
+Check the safeguards offline first (uses a fake transport):
+
+```sh
+go test -tags=integration,sandboxwrites -count=1 -run '^Test(Contact|Resource)LifecycleOffline$' ./integration
+```
+
+Only when you intend to create, rename and delete a disposable sandbox contact:
+
+```sh
+FREEAGENT_SANDBOX_WRITES=1 go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxContactWrite$' ./integration
+```
+
+The test checks company identity before creating a uniquely named contact. It
+verifies the contact ID and name before editing and again before cleanup. If
+verification fails, it refuses to delete. Interruptions, expired credentials or
+API errors may leave a contact behind; check the sandbox before retrying.
+
+To also create and rename a project and task under a new disposable contact,
+run this test instead. It checks parent links and unique names before updates
+and cleanup, then attempts deletion in task, project, contact order. Check all
+three resources after any failure before retrying.
+
+```sh
+FREEAGENT_SANDBOX_WRITES=1 go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxProjectTaskWrite$' ./integration
+```
+
+To include a 15-minute timeslip for the authenticated sandbox user on today's
+UTC date, run this variant instead. It updates the comment, checks the user,
+project, task and marker, and refuses to change or delete a billed entry.
+Cleanup starts with the timeslip. No timers are started or stopped.
+
+```sh
+FREEAGENT_SANDBOX_WRITES=1 go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxTimeslipWrite$' ./integration
+```
+
+Run either of these separately to test a note on a new disposable contact or a
+standalone service price list item. The note test checks its parent and text
+before editing and cleanup, then removes the contact. The item test checks its
+unique code and description. It does not create an invoice or estimate.
+
+```sh
+FREEAGENT_SANDBOX_WRITES=1 go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxNoteWrite$' ./integration
+FREEAGENT_SANDBOX_WRITES=1 go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxPriceListItemWrite$' ./integration
+```
+
 ## Releasing
 
 The [Release workflow](.github/workflows/release.yml) runs on pushes to `main`.

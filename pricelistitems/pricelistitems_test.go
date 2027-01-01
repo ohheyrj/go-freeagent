@@ -57,7 +57,7 @@ func TestReadErrors(t *testing.T) {
 }
 
 func TestDelete(t *testing.T) {
-	testutil.CheckDelete(t, Delete, "price list item ID", "42", "/price_list_item/42")
+	testutil.CheckDelete(t, Delete, "price list item ID", "42", "/price_list_items/42")
 }
 
 type exchange struct {

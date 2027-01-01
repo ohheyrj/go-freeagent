@@ -523,7 +523,7 @@ individual limitations.
 | `GET /price_list_items/:id` | `pricelistitems.Get` | Get a single price list item |
 | `POST /price_list_items` | `pricelistitems.Create` | Create a price list item |
 | `PUT /price_list_items/:id` | `pricelistitems.Update` | Update a price list item |
-| `DELETE /price_list_item/:id` | `pricelistitems.Delete` | Delete a price list item (documented with a singular path) |
+| `DELETE /price_list_items/:id` | `pricelistitems.Delete` | Delete a price list item (plural path verified in the sandbox; documented singular path returns 404) |
 
 </details>
 
