@@ -28,6 +28,7 @@ type writeTransport struct {
 	next     http.RoundTripper
 	postURL  string
 	ownedURL string
+	currency string
 }
 
 func (s *writeTransport) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -87,6 +88,7 @@ func sandboxLifecycle(ctx context.Context, next http.RoundTripper, token, expect
 	if err = checkCompanyID(expected, info.ID); err != nil {
 		return err
 	}
+	gate.currency = info.Currency
 	return step(ctx, c, gate)
 }
 
