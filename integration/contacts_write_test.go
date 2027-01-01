@@ -25,10 +25,11 @@ import (
 // Only this test's client gets a write transport. No refresh or redirects are
 // allowed, so all requests use the same token as the company check.
 type writeTransport struct {
-	next     http.RoundTripper
-	postURL  string
-	ownedURL string
-	currency string
+	next          http.RoundTripper
+	postURL       string
+	ownedURL      string
+	transitionURL string
+	currency      string
 }
 
 func (s *writeTransport) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -37,6 +38,10 @@ func (s *writeTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	}
 	if r.Method == http.MethodPost && s.postURL != "" && r.URL.String() == s.postURL {
 		s.postURL = ""
+		return s.next.RoundTrip(r)
+	}
+	if r.Method == http.MethodPut && s.transitionURL != "" && r.URL.String() == s.transitionURL {
+		s.transitionURL = ""
 		return s.next.RoundTrip(r)
 	}
 	if (r.Method == http.MethodPut || r.Method == http.MethodDelete) && s.ownedURL != "" && r.URL.String() == s.ownedURL {
@@ -92,6 +97,8 @@ func sandboxLifecycle(ctx context.Context, next http.RoundTripper, token, expect
 	return step(ctx, c, gate)
 }
 
+var errKeepParents = errors.New("child cleanup uncertain; inspect sandbox before removing parent records")
+
 func withContact(step contactStep) writeStep {
 	return func(ctx context.Context, c *freeagent.Client, gate *writeTransport) (err error) {
 		name := "SDK test " + rand.Text()
@@ -117,6 +124,10 @@ func withContact(step contactStep) writeStep {
 			return item.OrganisationName, nil
 		}
 		defer func() {
+			if errors.Is(err, errKeepParents) {
+				err = errors.Join(err, errors.New("retained contact "+name))
+				return
+			}
 			cleanup, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
 			actual, checkErr := readName(cleanup)
@@ -156,7 +167,7 @@ func withContact(step contactStep) writeStep {
 }
 
 func TestContactTransportRejectsOtherTargets(t *testing.T) {
-	gate := writeTransport{ownedURL: sandboxURL + "/contacts/7", next: testutil.Transport(func(*http.Request) (*http.Response, error) {
+	gate := writeTransport{ownedURL: sandboxURL + "/contacts/7", transitionURL: sandboxURL + "/invoices/9/transitions/mark_as_sent", next: testutil.Transport(func(*http.Request) (*http.Response, error) {
 		t.Fatal("unexpected outbound request")
 		return nil, nil
 	})}
@@ -164,6 +175,10 @@ func TestContactTransportRejectsOtherTargets(t *testing.T) {
 		{"POST", sandboxURL + "/contacts"},
 		{"DELETE", sandboxURL + "/contacts/8"},
 		{"PUT", sandboxURL + "/invoices/7"},
+		{"DELETE", sandboxURL + "/invoices/9/transitions/mark_as_sent"},
+		{"PUT", sandboxURL + "/invoices/8/transitions/mark_as_sent"},
+		{"PUT", sandboxURL + "/invoices/9/transitions/mark_as_draft"},
+		{"POST", sandboxURL + "/invoices/9/send_email"},
 		{"DELETE", freeagent.DefaultBaseURL + "/contacts/7"},
 		{"GET", sandboxURL + "/payroll/2026/payments/2026-01-01/mark_as_unpaid"},
 	} {

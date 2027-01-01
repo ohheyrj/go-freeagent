@@ -954,6 +954,28 @@ date before creation and after cleanup, including on error. This is a check, not
 a rollback. If a test fails or is interrupted, inspect the records and trial
 balance before retrying. Never persist the write flags in your environment.
 
+### Disposable credit notes and reconciliations
+
+Use an idle GBP sandbox. Each command has its own opt-in and checks the trial
+balance before creation and after cleanup. The first edits a draft credit note's
+comments and never issues it. The second **temporarily marks a £1 invoice and
+credit note as sent**, which affects the ledger. It requires the additional
+`FREEAGENT_SANDBOX_MARK_AS_SENT=1` opt-in. FreeAgent rejects reconciliation of
+drafts with HTTP 422: both documents must be marked as sent (`Open`).
+
+```sh
+FREEAGENT_SANDBOX_WRITES=1 FREEAGENT_SANDBOX_LEDGER=credit_note go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxCreditNoteWrite$' ./integration
+FREEAGENT_SANDBOX_WRITES=1 FREEAGENT_SANDBOX_LEDGER=reconciliation FREEAGENT_SANDBOX_MARK_AS_SENT=1 go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxReconciliationWrite$' ./integration
+```
+
+The reconciliation test uses a new contact without email addresses and disables
+invoice emails. Marking as sent is a status transition, not a call to send email.
+The test applies £0.01, changes it to £0.02 and checks both outstanding balances.
+Cleanup removes the reconciliation, verifies the original balances, returns both
+documents to draft and deletes them before the contact. If the link or status
+cannot be safely restored, documents may remain open. Inspect the sandbox and
+trial balance before retrying. Never persist these opt-ins.
+
 ## Releasing
 
 The [Release workflow](.github/workflows/release.yml) runs on pushes to `main`.

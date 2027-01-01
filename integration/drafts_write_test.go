@@ -66,15 +66,19 @@ func estimateLifecycle(ctx context.Context, c *freeagent.Client, gate *writeTran
 }
 
 func invoiceLifecycle(ctx context.Context, c *freeagent.Client, gate *writeTransport, contactID string) error {
+	return draftInvoice(ctx, c, contactID, time.Now().UTC().Format(time.DateOnly)).run(ctx, c, gate, nil)
+}
+
+func draftInvoice(ctx context.Context, c *freeagent.Client, contactID, date string) disposableChild {
 	contact := sandboxURL + "/contacts/" + contactID
 	reference := "SDK-" + rand.Text()[:16]
-	draft := disposableChild{
+	return disposableChild{
 		collection: sandboxURL + "/invoices", parent: contact,
 		create: func(marker string) (string, error) {
 			disabled := false
 			item, err := invoices.Create(ctx, c, invoices.CreateOptions{
 				ContactURL: contact, Reference: reference, PaymentTermsInDays: 30,
-				DatedOn: time.Now().UTC().Format(time.DateOnly), Currency: "GBP", Comments: marker,
+				DatedOn: date, Currency: "GBP", Comments: marker,
 				SendNewInvoiceEmails: false, SendReminderEmails: &disabled, SendThankYouEmails: &disabled,
 				InvoiceItems: []invoices.InvoiceItem{{ItemType: "Services", Description: "SDK test service", Quantity: "1", Price: "1.00"}},
 			})
@@ -98,5 +102,4 @@ func invoiceLifecycle(ctx context.Context, c *freeagent.Client, gate *writeTrans
 		},
 		remove: invoices.Delete,
 	}
-	return draft.run(ctx, c, gate, nil)
 }

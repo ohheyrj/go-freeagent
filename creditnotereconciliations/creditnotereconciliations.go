@@ -64,6 +64,8 @@ func Get(ctx context.Context, c *freeagent.Client, id string) (CreditNoteReconci
 }
 
 // Create returns the saved reconciliation, or just its URL for a Location-only response.
+// Both documents must already be marked as sent. FreeAgent rejects drafts with
+// HTTP 422; Create does not change either document's status.
 func Create(ctx context.Context, c *freeagent.Client, opts CreateOptions) (CreditNoteReconciliation, error) {
 	fields := UpdateOptions{GrossValue: &opts.GrossValue, InvoiceURL: &opts.InvoiceURL, CreditNoteURL: &opts.CreditNoteURL, ExchangeRate: nil}
 	if opts.DatedOn != "" {
