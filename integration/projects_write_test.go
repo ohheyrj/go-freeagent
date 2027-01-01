@@ -180,6 +180,15 @@ func TestResourceLifecycleOffline(t *testing.T) {
 		name string
 		want []string
 	}{
+		{"estimate success", []string{"estimate", "contact"}},
+		{"estimate failed update", []string{"estimate", "contact"}},
+		{"estimate wrong reference", []string{"contact"}},
+		{"estimate not draft", []string{"contact"}},
+		{"invoice success", []string{"invoice", "contact"}},
+		{"invoice failed update", []string{"invoice", "contact"}},
+		{"invoice wrong contact", []string{"contact"}},
+		{"invoice not draft", []string{"contact"}},
+		{"invoice changed before cleanup", []string{"contact"}},
 		{"note success", []string{"note", "contact"}},
 		{"note wrong parent", []string{"contact"}},
 		{"note failed update", []string{"note", "contact"}},
@@ -197,6 +206,7 @@ func TestResourceLifecycleOffline(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var deleted []string
+			draftReads := 0
 			records := map[string]map[string]any{}
 			mock := testutil.Transport(func(r *http.Request) (*http.Response, error) {
 				status, body := 200, `{"company":{"id":42}}`
@@ -226,6 +236,17 @@ func TestResourceLifecycleOffline(t *testing.T) {
 						}
 						if r.Method == "POST" {
 							records[kind] = payload[kind]
+							if kind == "estimate" && records[kind]["status"] != "Draft" {
+								t.Fatal("estimate must be created as draft")
+							}
+							if kind == "invoice" {
+								for _, key := range []string{"send_new_invoice_emails", "send_reminder_emails", "send_thank_you_emails"} {
+									if records[kind][key] != false {
+										t.Fatalf("expected %s disabled", key)
+									}
+								}
+								records[kind]["status"] = "Draft"
+							}
 							if kind == "note" {
 								records[kind]["parent_url"] = r.URL.Query().Get("contact")
 							}
@@ -239,6 +260,26 @@ func TestResourceLifecycleOffline(t *testing.T) {
 							for k, v := range payload[kind] {
 								records[kind][k] = v
 							}
+						}
+					}
+					if kind == "invoice" || kind == "estimate" {
+						if r.Method == "GET" {
+							draftReads++
+							switch tc.name {
+							case kind + " not draft":
+								records[kind]["status"] = "Sent"
+							case kind + " wrong reference":
+								records[kind]["reference"] = "other"
+							case kind + " wrong contact":
+								records[kind]["contact"] = sandboxURL + "/contacts/8"
+							case kind + " changed before cleanup":
+								if draftReads == 3 {
+									records[kind]["status"] = "Sent"
+								}
+							}
+						}
+						if r.Method == "PUT" && (tc.name == kind+" not draft" || tc.name == kind+" wrong reference" || tc.name == kind+" wrong contact") {
+							t.Fatal("updated an unverified draft")
 						}
 					}
 					if kind == "note" && tc.name == "note wrong parent" {
@@ -274,6 +315,10 @@ func TestResourceLifecycleOffline(t *testing.T) {
 			})
 			step := withContact(projectTaskLifecycle(strings.HasPrefix(tc.name, "timeslip ")))
 			switch {
+			case strings.HasPrefix(tc.name, "estimate "):
+				step = withContact(estimateLifecycle)
+			case strings.HasPrefix(tc.name, "invoice "):
+				step = withContact(invoiceLifecycle)
 			case strings.HasPrefix(tc.name, "note "):
 				step = withContact(noteLifecycle)
 			case strings.HasPrefix(tc.name, "price_list_item "):

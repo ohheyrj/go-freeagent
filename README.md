@@ -916,6 +916,44 @@ FREEAGENT_SANDBOX_WRITES=1 go test -tags=integration,sandboxwrites -count=1 -v -
 FREEAGENT_SANDBOX_WRITES=1 go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxPriceListItemWrite$' ./integration
 ```
 
+### Disposable draft estimates and invoices
+
+These tests also require `FREEAGENT_SANDBOX_DRAFTS=1`. Each creates a separate
+contact without an email address and a draft with a unique reference and a
+single GBP 1.00 service line. They update only the estimate notes or invoice
+comments. Invoice emails are disabled. Neither test sends, issues, schedules
+or collects payment on a document.
+
+```sh
+FREEAGENT_SANDBOX_WRITES=1 FREEAGENT_SANDBOX_DRAFTS=1 go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxDraftEstimateWrite$' ./integration
+FREEAGENT_SANDBOX_WRITES=1 FREEAGENT_SANDBOX_DRAFTS=1 go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxDraftInvoiceWrite$' ./integration
+```
+
+Before editing and again before deletion, the tests check the draft status,
+resource URL, reference, contact and unique text marker. If verification fails,
+they refuse to delete the document. Inspect the sandbox for leftover documents
+and contacts before retrying. Keep both write flags out of persistent settings.
+
+### Disposable bills and expenses
+
+Unlike drafts, these tests **temporarily change the sandbox ledger**. Use an
+idle GBP sandbox and set `FREEAGENT_SANDBOX_EXPENSE_CODE` to an independently
+selected numeric nominal code from its admin expenses. Do not use a bank,
+capital asset or user category. Run only one test at a time:
+
+```sh
+FREEAGENT_SANDBOX_WRITES=1 FREEAGENT_SANDBOX_LEDGER=bill go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxBillWrite$' ./integration
+FREEAGENT_SANDBOX_WRITES=1 FREEAGENT_SANDBOX_LEDGER=expense go test -tags=integration,sandboxwrites -count=1 -v -run '^TestSandboxExpenseWrite$' ./integration
+```
+
+The bill is an open £0.01 supplier bill for a disposable contact. The expense
+records £0.01 owed to the authenticated user (`gross_value` of `-0.01`). Neither
+test initiates payment. They change only comments or description, then attempt
+ownership-checked deletion. Each compares trial balance rows through the same UTC
+date before creation and after cleanup, including on error. This is a check, not
+a rollback. If a test fails or is interrupted, inspect the records and trial
+balance before retrying. Never persist the write flags in your environment.
+
 ## Releasing
 
 The [Release workflow](.github/workflows/release.yml) runs on pushes to `main`.
