@@ -35,7 +35,6 @@ const (
 	Notes                       = "/notes"
 	Payroll                     = "/payroll"
 	PayrollProfiles             = "/payroll_profiles"
-	PriceListItemDelete         = "/price_list_item" // Only DELETE uses the singular path.
 	PriceListItems              = "/price_list_items"
 	ProfitAndLossSummary        = "/accounting/profit_and_loss/summary"
 	Projects                    = "/projects"
