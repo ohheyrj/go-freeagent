@@ -750,7 +750,7 @@ invoice reference, for operations such as `invoices.Get`.
 
 ### Verify the upgrade
 
-Once the `v1.0.0` tag is published, run these commands in your application module:
+To upgrade to `v1.0.0`, run these commands in your application module:
 
 ```sh
 go get github.com/ohheyrj/go-freeagent@v1.0.0
@@ -1024,11 +1024,11 @@ Release Please opens or updates a release PR based on Conventional Commits
 (`feat:` for features, `fix:` for fixes). If you squash-merge, use a conventional
 PR title so the resulting commit keeps that prefix.
 
-For the first stable release, `release-please-config.json` temporarily sets
-`release-as` to `1.0.0`. Check that the generated PR targets `1.0.0` in both
-`CHANGELOG.md` and `.release-please-manifest.json` and links to the
-[upgrade guide](#upgrading-from-v0130-to-v100). Remove `release-as` immediately
-after the release so subsequent releases resume automatic versioning.
+Release Please determines the next version from the commits since the last
+release. Use `fix:` for a patch, `feat:` for a minor release, and `!` after
+the type or scope (for example, `feat!:`) or a `BREAKING CHANGE:` footer for a
+major release. Check the proposed version in `CHANGELOG.md` and
+`.release-please-manifest.json` before merging.
 
 To release, **merge the release PR**. Release Please creates the version tag and
 GitHub release with changelog notes. The tag versions the Go module directly;
