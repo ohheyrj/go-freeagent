@@ -1,5 +1,58 @@
 # Changelog
 
+## [1.0.0](https://github.com/ohheyrj/go-freeagent/compare/v0.13.0...v1.0.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* handle sandbox response formats and add read-only integration tests ([#81](https://github.com/ohheyrj/go-freeagent/issues/81))
+* standardise resource URLs, ID helpers and update contracts ([#80](https://github.com/ohheyrj/go-freeagent/issues/80))
+* remove bank account deletion and define SDK coverage scope ([#56](https://github.com/ohheyrj/go-freeagent/issues/56))
+
+### Features
+
+* add account locks support ([#54](https://github.com/ohheyrj/go-freeagent/issues/54)) ([5a77dd4](https://github.com/ohheyrj/go-freeagent/commit/5a77dd4d315c7e26d6bb971350d6a550e2b740f1))
+* add bank feeds support ([#57](https://github.com/ohheyrj/go-freeagent/issues/57)) ([2ac0fa8](https://github.com/ohheyrj/go-freeagent/commit/2ac0fa85f3084cbd98351e94948ec970ad40dddc))
+* add capital assets and capital asset types support ([#58](https://github.com/ohheyrj/go-freeagent/issues/58)) ([9c2ab30](https://github.com/ohheyrj/go-freeagent/commit/9c2ab30c2dc233fd623c91603a2ce3130daaa505))
+* add category creation and update support ([#61](https://github.com/ohheyrj/go-freeagent/issues/61)) ([7865a8e](https://github.com/ohheyrj/go-freeagent/commit/7865a8e0299801b6bfca780f32b2a4ce3be4c76d))
+* add CIS, estimates and properties support ([#67](https://github.com/ohheyrj/go-freeagent/issues/67)) ([5da38ed](https://github.com/ohheyrj/go-freeagent/commit/5da38ed0174eddf8f8a7e07d219525956a2139f5))
+* add contact creation and update support ([#62](https://github.com/ohheyrj/go-freeagent/issues/62)) ([dfc4ba4](https://github.com/ohheyrj/go-freeagent/commit/dfc4ba444c03400c0ffe60a2a21318aef5bd6542))
+* add Corporation Tax filing and payment status updates ([#63](https://github.com/ohheyrj/go-freeagent/issues/63)) ([5bb6fd4](https://github.com/ohheyrj/go-freeagent/commit/5bb6fd4a389ca36cbd0223e179af71c328bd78a0))
+* add expense update support ([#66](https://github.com/ohheyrj/go-freeagent/issues/66)) ([ac90df8](https://github.com/ohheyrj/go-freeagent/commit/ac90df8dbb781074cc48ca8e8de45f209ac17e92))
+* add final accounts reports and filing status updates ([#73](https://github.com/ohheyrj/go-freeagent/issues/73)) ([243e7f7](https://github.com/ohheyrj/go-freeagent/commit/243e7f70a64b2c78907bea0705ef8f3117353602))
+* add historical cashflow summaries ([#59](https://github.com/ohheyrj/go-freeagent/issues/59)) ([d146ce8](https://github.com/ohheyrj/go-freeagent/commit/d146ce8cb3e71ac01ef49818197c01b388089bc3))
+* add project creation and partial updates ([197ad2c](https://github.com/ohheyrj/go-freeagent/commit/197ad2cebd1f9b8237ac5ab69f7f16f867497605))
+* add resource writes, timeslip timers, bank statement uploads and OAuth URLs ([e0257e3](https://github.com/ohheyrj/go-freeagent/commit/e0257e38bcdad0f4e13db0dd50e5d0fd203e143f))
+* add Self Assessment filing and payment status updates ([#64](https://github.com/ohheyrj/go-freeagent/issues/64)) ([71aa8e0](https://github.com/ohheyrj/go-freeagent/commit/71aa8e0193706179e3b32220b083b94e3729e05e))
+* add stock items, tracking groups and accounting transactions ([#75](https://github.com/ohheyrj/go-freeagent/issues/75)) ([f8c89a1](https://github.com/ohheyrj/go-freeagent/commit/f8c89a120e5eb29785c2a432a5b8de77dc4d557d))
+* add task creation and partial updates ([7114d8f](https://github.com/ohheyrj/go-freeagent/commit/7114d8f5c704ac49504ea2223b403a506faf15e1))
+* add timeslip timer start and stop operations ([913a2a5](https://github.com/ohheyrj/go-freeagent/commit/913a2a5932e2a5dd1b61c8833402ce2f54318d3c))
+* add user creation and updates by ID or current profile ([e1418eb](https://github.com/ohheyrj/go-freeagent/commit/e1418ebbf1bf17b1616a752cf48ef4869159452a))
+* add VAT filing and payment status updates ([#65](https://github.com/ohheyrj/go-freeagent/issues/65)) ([56053e7](https://github.com/ohheyrj/go-freeagent/commit/56053e7d49f68ddedb273687df65da2b376c302c))
+* build OAuth authorization URLs for browser approval ([b63dc52](https://github.com/ohheyrj/go-freeagent/commit/b63dc5205e5aec7317736954c4961c338d540558))
+* complete credit note endpoint support ([#69](https://github.com/ohheyrj/go-freeagent/issues/69)) ([e175a79](https://github.com/ohheyrj/go-freeagent/commit/e175a79f0e6c85c35f3e44832152f6dbd8843368))
+* complete invoice endpoint support ([#68](https://github.com/ohheyrj/go-freeagent/issues/68)) ([a3f7385](https://github.com/ohheyrj/go-freeagent/commit/a3f738559241a81f9fe32718e7ec6bdc725f574c))
+* complete SDK coverage for the remaining 27 in-scope endpoints ([#77](https://github.com/ohheyrj/go-freeagent/issues/77)) ([d8df2e9](https://github.com/ohheyrj/go-freeagent/commit/d8df2e9e57925eea720a19b894c66f169f6bd202))
+* list and retrieve hire purchases ([#74](https://github.com/ohheyrj/go-freeagent/issues/74)) ([e79abe8](https://github.com/ohheyrj/go-freeagent/commit/e79abe86d24129bfe2bbaaace3652c92044d140f))
+* list payroll profiles and EC VAT MOSS sales tax rates ([#76](https://github.com/ohheyrj/go-freeagent/issues/76)) ([464c533](https://github.com/ohheyrj/go-freeagent/commit/464c533ec980c0c4cc3848ff3b855e97a8265367))
+* list verified sender email addresses ([89cf482](https://github.com/ohheyrj/go-freeagent/commit/89cf48212ae779d6d8a6ccb0ca87feec6b9ff2fd))
+* list verified sender email addresses ([adbbacf](https://github.com/ohheyrj/go-freeagent/commit/adbbacfbff27a35c7bf9b932b19b5621323a6ff3))
+* upload bank statements as transactions or multipart files ([554cc6e](https://github.com/ohheyrj/go-freeagent/commit/554cc6e6f8825f8c0feb0742c4be9ae16f18e258))
+
+
+### Bug Fixes
+
+* correct price list item deletion and add disposable sandbox write tests ([#82](https://github.com/ohheyrj/go-freeagent/issues/82)) ([2d052ea](https://github.com/ohheyrj/go-freeagent/commit/2d052ea12e12dd730ee47c6c287e33a4a5463ceb))
+* handle pagination filters, refreshed credentials and relative Location headers ([#79](https://github.com/ohheyrj/go-freeagent/issues/79)) ([0d3983f](https://github.com/ohheyrj/go-freeagent/commit/0d3983f7242635b49e4225bcf47b852dd21ffb56))
+* handle sandbox response formats and add read-only integration tests ([#81](https://github.com/ohheyrj/go-freeagent/issues/81)) ([fcfc217](https://github.com/ohheyrj/go-freeagent/commit/fcfc217626dc4b6310d740a5803af26a416f55dc))
+* validate financial fields and reject conflicting line-item updates ([#78](https://github.com/ohheyrj/go-freeagent/issues/78)) ([fde8a65](https://github.com/ohheyrj/go-freeagent/commit/fde8a65876e78c0663bd89ccfdb9500b04dfee5d))
+
+
+### Code Refactoring
+
+* remove bank account deletion and define SDK coverage scope ([#56](https://github.com/ohheyrj/go-freeagent/issues/56)) ([5680490](https://github.com/ohheyrj/go-freeagent/commit/568049061d11d06d2184de5b2bfc249141d91a0b))
+* standardise resource URLs, ID helpers and update contracts ([#80](https://github.com/ohheyrj/go-freeagent/issues/80)) ([7539e41](https://github.com/ohheyrj/go-freeagent/commit/7539e418e076afbfe9ce774683fd2a532611178b))
+
 ## [0.13.0](https://github.com/ohheyrj/go-freeagent/compare/v0.12.0...v0.13.0) (2026-12-24)
 
 
