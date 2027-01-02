@@ -18,11 +18,11 @@ Requires Go 1.27.5 or later. From a Go module, run:
 go get github.com/ohheyrj/go-freeagent@latest
 ```
 
-The repository and module have been renamed. Until the first release with the
-new module path, replace `@latest` with `@` followed by a published commit hash
-that includes the rename. Older tags still declare the old module path.
+Upgrading from `v0.13.0`? See the [v1.0.0 upgrade guide](#upgrading-from-v0130-to-v100)
+for breaking changes. The module path is unchanged from `v0.13.0`; no `/v1`
+suffix is needed.
 
-To migrate an existing application, replace the `github.com/ohheyrj/freeagent`
+For applications still using the old module, replace the `github.com/ohheyrj/freeagent`
 prefix in all SDK imports with `github.com/ohheyrj/go-freeagent`, install the
 new module and run `go mod tidy`. The root package name remains `freeagent`,
 so calls such as `freeagent.NewClient` stay the same.
@@ -692,33 +692,47 @@ fetch subsequent pages. A missing or invalid count returns only the first page.
 An empty array ends pagination. A missing, null or malformed collection on any
 page returns an error and no partial results.
 
-## Migrating cashflow and payroll amounts
+## Upgrading from v0.13.0 to v1.0.0
 
-`cashflow.Summary.Balance`, `cashflow.Breakdown.Total`, `cashflow.Month.Total`
-and `payroll.Payment.AmountDue` now use `json.Number` instead of `string`.
-Both quoted and unquoted amounts decode without floating-point conversion.
-Use `.String()` where a Go string is required. Re-encoding these fields with
-`encoding/json` writes numbers rather than quoted strings.
+The first stable release covers [211 in-scope endpoints across 48 API areas](COVERAGE.md).
+It adds resources including estimates, credit notes and capital assets, expands
+write support and tightens validation of financial fields. Go 1.27.5 or later is
+still required. The following changes affect applications using `v0.13.0`.
 
-## Migrating to explicit resource URLs and typed invoice options
+### Check account selection before making requests
 
-These changes break Go source compatibility. The JSON field names are unchanged.
-Update struct literals and field access, including promoted fields on embedded types.
+`DoRequest` and `APIRequest` now use the client's current bearer token even if
+an extra `Authorization` header is supplied. This also applies after token
+refresh. **If you used headers to switch accounts, those calls now target the
+client's account.** Remove the override and use a separate client with the
+correct credentials and API base URL for each account.
+
+### Remove bank account deletion calls
+
+`bank.DeleteAccount` has been removed without an SDK replacement. Bank account
+creation, modification and deletion are [outside the SDK's scope](COVERAGE.md).
+Remove calls to this function before upgrading.
+
+### Rename resource URL fields
+
+Update struct literals and field access, including promoted fields on embedded
+types. The JSON keys are unchanged. Supply a full resource URL, not a numeric ID.
 
 | Package and types | Field renames |
 | --- | --- |
-| `bills`, `creditnotes`, `estimates`, `invoices`: `CreateOptions` and `UpdateOptions` | `Contact` → `ContactURL`, `Project` → `ProjectURL` |
-| `bills.BillItemOptions`, `bills.UpdateBillItemOptions`, `expenses.ExpenseFields`, `expenses.UpdateOptions`, `transactions.Transaction` | `Category` → `CategoryURL` |
-| `pricelistitems.PriceListItem`, `pricelistitems.CreateOptions`, `pricelistitems.UpdateOptions` | `Category` → `CategoryURL`, `StockItem` → `StockItemURL` |
-| `creditnotereconciliations.CreateOptions` and `UpdateOptions` | `Invoice` → `InvoiceURL`, `CreditNote` → `CreditNoteURL` |
+| `bills.CreateOptions`, `bills.UpdateOptions`, `invoices.CreateOptions` | `Contact` → `ContactURL`, `Project` → `ProjectURL` |
+| `bills.BillItemOptions`, `bills.UpdateBillItemOptions`, `expenses.ExpenseFields` | `Category` → `CategoryURL` |
 | `accounting.TrialBalanceSummaryItem` | `BankAccount` → `BankAccountURL`, `Category` → `CategoryURL` |
-| `bank.Transaction`, `bankfeeds.Feed` | `BankAccount` → `BankAccountURL` |
-| `hirepurchases.HirePurchase` | `Bill` → `BillURL` |
+| `bank.Transaction` | `BankAccount` → `BankAccountURL` |
 
-`notes.Update` now returns `(notes.Note, error)`. Replace `err := notes.Update(...)`
-with `saved, err := notes.Update(...)` or `_, err := notes.Update(...)`. A successful
-HTTP response without a `note` object now produces a decoding error. Check the
-note before retrying a write.
+### Handle payroll amounts as numbers
+
+`payroll.Payment.AmountDue` changed from `string` to `json.Number`. Both quoted
+and unquoted amounts decode without floating-point conversion. Use
+`payment.AmountDue.String()` where a string is required. Re-encoding the field
+with `encoding/json` writes a number rather than a quoted string.
+
+### Use typed invoice grouping options
 
 For `invoices.CreateOptions`, replace untyped grouping values with pointers to
 `invoices.ExpenseGrouping` and `invoices.EstimateGrouping`. Leave either pointer
@@ -733,6 +747,33 @@ opts.IncludeEstimates = new(invoices.EstimatesSingleLine)
 On resources with numeric URLs, methods such as `invoice.ID()` now return
 `(string, error)` without a network request. Use the returned ID, not the
 invoice reference, for operations such as `invoices.Get`.
+
+### Verify the upgrade
+
+Once the `v1.0.0` tag is published, run these commands in your application module:
+
+```sh
+go get github.com/ohheyrj/go-freeagent@v1.0.0
+go mod tidy
+go test ./...
+```
+
+### Additional changes for users of development snapshots
+
+Skip this section if upgrading directly from the `v0.13.0` tag. These APIs were
+introduced and revised between releases:
+
+- `cashflow.Summary.Balance`, `cashflow.Breakdown.Total` and `cashflow.Month.Total`
+  use `json.Number`, like `payroll.Payment.AmountDue`.
+- `notes.Update` returns `(notes.Note, error)`. Use `saved, err := notes.Update(...)`
+  or `_, err := notes.Update(...)`. A successful response without a `note` object
+  produces a decoding error. Check the note before retrying the write.
+- In `creditnotes` and `estimates` create/update options and `invoices.UpdateOptions`,
+  use `ContactURL` and `ProjectURL`. In `expenses.UpdateOptions` and
+  `transactions.Transaction`, use `CategoryURL`.
+- Price list items and their create/update options use `CategoryURL` and
+  `StockItemURL`. Credit note reconciliation options use `InvoiceURL` and
+  `CreditNoteURL`. Use `bankfeeds.Feed.BankAccountURL` and `hirepurchases.HirePurchase.BillURL`.
 
 ## Migrating from the combined CLI and SDK
 
@@ -982,6 +1023,12 @@ The [Release workflow](.github/workflows/release.yml) runs on pushes to `main`.
 Release Please opens or updates a release PR based on Conventional Commits
 (`feat:` for features, `fix:` for fixes). If you squash-merge, use a conventional
 PR title so the resulting commit keeps that prefix.
+
+For the first stable release, `release-please-config.json` temporarily sets
+`release-as` to `1.0.0`. Check that the generated PR targets `1.0.0` in both
+`CHANGELOG.md` and `.release-please-manifest.json` and links to the
+[upgrade guide](#upgrading-from-v0130-to-v100). Remove `release-as` immediately
+after the release so subsequent releases resume automatic versioning.
 
 To release, **merge the release PR**. Release Please creates the version tag and
 GitHub release with changelog notes. The tag versions the Go module directly;
